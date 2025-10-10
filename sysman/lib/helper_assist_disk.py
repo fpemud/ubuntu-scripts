@@ -707,20 +707,16 @@ class AssistDiskBuilder:
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                with open(os.path.join(dataDir, "mswin_xp-mbr_boot_code.bin"), "wb") as f:    # read boot code from master boot sector
-                    f.write(Util.mbrReadBootCode(self._wdirStage4WinXp.image_filepath))
-                with open(os.path.join(dataDir, "mswin_xp-vbr_boot_code.bin"), "wb") as f:    # read boot code from volume boot sector
-                    f.write(Util.ntfsReadBootCode(m.drive_c_loop_file))
-                Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.7z"), "4G")
+                Util.compressMultiVolume7z(m.drive_c_dir, [], os.path.join(dataDir, "mswin_xp-drive_c.7z"), "4G")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
+            excludeList = [
+                "Boot", "bootmgr",            # exclude boot files, we will recreate BIOS/EFI boot files when installing to target machine
+                "BOOTSECT.BAK",               # exclude recovery file
+            ]
             with self._wdirStage4Win7.mount_image_file() as m:
-                with open(os.path.join(dataDir, "mswin_7-mbr_boot_code.bin"), "wb") as f:    # read boot code from master boot sector
-                    f.write(Util.mbrReadBootCode(self._wdirStage4Win7.image_filepath))
-                with open(os.path.join(dataDir, "mswin_7-vbr_boot_code.bin"), "wb") as f:    # read boot code from volume boot sector
-                    f.write(Util.ntfsReadBootCode(m.drive_c_loop_file))
-                Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_7-drive_c.7z"), "4G")
+                Util.compressMultiVolume7z(m.drive_c_dir, excludeList, os.path.join(dataDir, "mswin_7-drive_c.7z"), "4G")
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:

@@ -185,9 +185,13 @@ class Util:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compressMultiVolume7z(srcDir, dstFile, volumeSize):
+    def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
+        excludeArgs = ""
+        for e in excludeList:
+            excludeArgs += f' -x!"{e}"'
+
         with TempChdir(srcDir):
-            subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+            subprocess.check_call("7z a %s * %s -v%s" % (dstFile, excludeArgs, volumeSize), shell=True, stdout=subprocess.DEVNULL)
             os.rename(dstFile + ".001", dstFile)
 
     @staticmethod
