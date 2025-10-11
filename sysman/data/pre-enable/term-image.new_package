@@ -1,0 +1,3 @@
+[main]
+name = holgersson-overlay
+package = dev-python/term-image
