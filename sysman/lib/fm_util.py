@@ -186,7 +186,7 @@ class Util:
 
     @staticmethod
     def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
-        excludeArgs = " ".join(f'-x!{x}' for x in excludeList)
+        excludeArgs = " ".join(f'-x\\!{x}' for x in excludeList)
         with TempChdir(srcDir):
             subprocess.check_call("7z a %s * %s -v%s" % (dstFile, excludeArgs, volumeSize), shell=True, stdout=subprocess.DEVNULL)
             os.rename(dstFile + ".001", dstFile)
