@@ -1,9 +1,6 @@
 net-ftp/pftp                                                        -ssl                 # it depends a very low version of openssl 
 net-ftp/pftp-shit                                                   -ssl                 # it depends a very low version of openssl 
 
-# */*                                                               -adns                                         # "adns" is not compatible with "nss-mdns + TYPE_CNAME"
-# net-misc/curl                                                     -httpsrr -http3 -quic -curl_quic_openssl      # these depend on "adns"
-
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
 
 app-accessibility/whisper-cpp       -openvino           # openvino compile failed
