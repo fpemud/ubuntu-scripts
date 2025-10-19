@@ -655,13 +655,11 @@ class FpemudOsCustomActions:
         ]
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
 
-        s = gstage4.scripts.PlacingFilesScript()
-        if os.path.exists("/etc/machine-info"):
-            s.append_host_file("/etc/machine-info")
-        if os.path.exists("/etc/machine-hwcfg"):
-            s.append_host_file("/etc/machine-hwcfg")
-        s.append_host_dir("/etc/mrget")
-        custom_script_list.append(s)
+        custom_script_list.append(gstage4.scripts.CopyHostFileFunction("/etc/machine-info"))
+
+        custom_script_list.append(gstage4.scripts.CopyHostFileFunction("/etc/machine-hwcfg"))
+
+        custom_script_list.append(gstage4.scripts.CopyHostDirFunction("/etc/mrget"))
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))        # from here on, sysman controls /etc/portage
 

@@ -561,18 +561,12 @@ class TargetFeatureAssistOs:
         buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch, indentStr)
 
         custom_script_list = []
-
-        s = gstage4.scripts.PlacingFilesScript()
-        s.append_file("/root/build-kernel", buf)
-        custom_script_list.append(s)
-
+        custom_script_list.append(gstage4.scripts.CreateFileFunction("/root/build-kernel", buf))
         custom_script_list.append(gstage4.scripts.OneLinerScript("python /root/build-kernel"))
-
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_generate_machine_id(self):
-        s = gstage4.scripts.PlacingFilesScript()
-        s.append_file("/etc/machine-id", Util.generateRandomMachineId() + "\n")
+        s = gstage4.scripts.CreateFileFunction("/etc/machine-id", Util.generateRandomMachineId() + "\n")
         return gstage4.custom_actions.SimpleCustomAction(s)
 
     # def get_custom_action_establish_seat_main(self):
@@ -591,8 +585,7 @@ class TargetFeatureAssistOs:
         buf += "[Install]\n"
         buf += "WantedBy=graphical.target\n"
 
-        s = gstage4.scripts.PlacingFilesScript()
-        s.append_file("/etc/systemd/system/assist-disk-console.service", buf)
+        s = gstage4.scripts.CreateFileFunction("/etc/systemd/system/assist-disk-console.service", buf)
         return gstage4.custom_actions.SimpleCustomAction(s)
 
     def get_custom_action_create_livecd_mount_point(self):
