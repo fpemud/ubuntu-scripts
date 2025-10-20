@@ -588,6 +588,13 @@ class TargetFeatureAssistOs:
         s = gstage4.scripts.CreateFileFunction("/etc/systemd/system/assist-disk-console.service", buf)
         return gstage4.custom_actions.SimpleCustomAction(s)
 
+    def get_custom_action_modify_sshd_cfg(self):
+        class ModifySshdConfig(gstage4.FunctionInChroot):
+            def execute(self, chroot_dir_hostpath):
+                obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
+
+        return gstage4.custom_actions.SimpleCustomAction(ModifySshdConfig())
+
     def get_custom_action_create_livecd_mount_point(self):
         assert False
 
