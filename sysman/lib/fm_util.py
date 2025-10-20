@@ -2463,18 +2463,45 @@ class ParallelRunSequencialPrint:
 
 class JsonTemplates:
 
-    def __init__(self):
+    # exmple template (tpl.json):
+    # {
+    #    "key": "hard coded value",
+    #    "key2": 1,
+    #    "key3": "{{ variable }}",
+    #    "key4": "{% array %}"
+    # }
+    #
+    # example code:
+    #     obj = JsonTemplates(json_fn="tpl.json")
+    #     data = obj.generate({"variable": "abc", "array": [1, 2, 3]})
+    #     pathlib.Path("output.json").write_text(data)
+    #
+    # example result (output.json):
+    # {
+    #     "key": "hard coded value",
+    #     "key2": 1,
+    #     "key3": "abc",
+    #     "key4": [1, 2, 3]
+    # }
+    #
+
+    def __init__(self, json_obj=None, json_str=None, json_fn=None):
+        if json_obj is not None:
+            assert json_str is None and json_fn is None
+            self.__template = json_obj
+        elif json_str is not None:
+            assert json_obj is None and json_fn is None
+            self.__template = json.loads(json_str)
+        elif json_fn is not None:
+            assert json_obj is None and json_str is None
+            with open(json_fn) as f:
+                self.__template = json.load(f)
+        else:
+            raise Exception("No json data provided")
+
         self.__var_regex = re.compile(r"\{\{ [a-zA-Z0-9_]+ \}\}")
         self.__arr_regex = re.compile(r"\{\% [a-zA-Z0-9_]+ \%\}")
         self.__cln_regex = re.compile(r"[a-zA-Z0-9_]+")
-        self.__template = None
-
-    def loads(self, json_str):
-        self.__template = json.loads(json_str)
-
-    def load(self, json_path):
-        with open(json_path) as json_in:
-            self.__template = json.load(json_in)
 
     def generate(self, replace_dict):
         return self.__scan_nodes(self.__template, replace_dict)
