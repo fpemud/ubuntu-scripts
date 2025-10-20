@@ -14,6 +14,7 @@ import tempfile
 import subprocess
 import grub_install
 import strict_portage
+import strict_openssh
 import multiprocessing
 from fm_util import Util
 from fm_util import CloudCacheGentoo
@@ -592,6 +593,11 @@ class TargetFeatureAssistOs:
         class ModifySshdConfig(gstage4.FunctionInChroot):
             def execute(self, chroot_dir_hostpath):
                 obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
+                obj.generate_host_key("ecdsa")
+                obj.generate_host_key("ed25519")
+                obj.set_using_pam(True)
+                obj.set_permit_root_login("yes")
+                obj.accept_common_environment_variables()
 
         return gstage4.custom_actions.SimpleCustomAction(ModifySshdConfig())
 
