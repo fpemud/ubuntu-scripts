@@ -608,7 +608,9 @@ class TargetFeatureAssistOs:
     def get_custom_action_modify_rcagent_cfg(self):
         class ModifyRcAgentConfig(gstage4.FunctionInChroot):
             def execute(self, chroot_dir_hostpath):
-                fullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.json")
+                inFullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.conf.in")
+                fullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.conf")
+                os.rename(inFullfn, fullfn)
                 data = JsonTemplate(fullfn).generate({
                     "rcagent": {
                         "bluetooth_allowed_mac_addresses": [],                  # FIXME
