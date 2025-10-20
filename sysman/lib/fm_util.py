@@ -51,6 +51,10 @@ from gi.repository import GLib
 class Util:
 
     @staticmethod
+    def generateRandomDigits(digits):
+        return ''.join(random.choice('0123456789') for _ in range(digits))
+
+    @staticmethod
     def boolToStr01(b):
         return "1" if b else "0"
 
@@ -2461,7 +2465,7 @@ class ParallelRunSequencialPrint:
                 self.postFuncList[i]()
 
 
-class JsonTemplates:
+class JsonTemplate:
 
     # exmple template (tpl.json):
     # {

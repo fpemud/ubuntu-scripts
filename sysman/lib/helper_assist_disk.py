@@ -4,6 +4,7 @@
 import os
 import re
 import io
+import json
 import socket
 import shutil
 import pycdlib
@@ -17,6 +18,7 @@ import strict_portage
 import strict_openssh
 import multiprocessing
 from fm_util import Util
+from fm_util import JsonTemplate
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
@@ -319,6 +321,7 @@ class AssistOsBuilder:
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
             builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
             builder.add_and_run_custom_action("modify_sshd_cfg", ftAssistOs.get_custom_action_modify_sshd_cfg())
+            builder.add_and_run_custom_action("modify_rcagent_cfg", ftAssistOs.get_custom_action_modify_rcagent_cfg())
             builder.add_and_run_custom_action("enable_console_service", ftAssistOs.get_custom_action_enable_console_service())
 
         # step
@@ -601,6 +604,24 @@ class TargetFeatureAssistOs:
                 obj.accept_common_environment_variables()
 
         return gstage4.custom_actions.SimpleCustomAction(ModifySshdConfig())
+
+    def get_custom_action_modify_rcagent_cfg(self):
+        class ModifyRcAgentConfig(gstage4.FunctionInChroot):
+            def execute(self, chroot_dir_hostpath):
+                fullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.json")
+                data = JsonTemplate(fullfn).generate({
+                    "rcagent": {
+                        "bluetooth_allowed_mac_addresses": [],                  # FIXME
+                        "bluetooth_pin": Util.generateRandomDigits(4),
+                        "bluetooth_passkey": Util.generateRandomDigits(6),
+                        "wifi_ssid": "FPEMUD_OS_ASSIST_DISK",
+                        "wifi_password": Util.generateRandomDigits(8),
+                    }
+                })
+                with open(fullfn, "w") as f:
+                    json.dump(data, f, indent=4)
+
+        return gstage4.custom_actions.SimpleCustomAction(ModifyRcAgentConfig())
 
     def get_custom_action_create_livecd_mount_point(self):
         assert False
