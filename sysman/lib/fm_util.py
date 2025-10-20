@@ -39,6 +39,7 @@ import platform
 import functools
 import threading
 import subprocess
+import collections.abc
 import strict_hwcfg
 import multiprocessing
 from datetime import datetime
@@ -2458,6 +2459,77 @@ class ParallelRunSequencialPrint:
                 sys.stdout.flush()
             if self.postFuncList[i] is not None:
                 self.postFuncList[i]()
+
+
+class JsonTemplates:
+
+    def __init__(self):
+        self.__var_regex = re.compile(r"\{\{ [a-zA-Z0-9_]+ \}\}")
+        self.__arr_regex = re.compile(r"\{\% [a-zA-Z0-9_]+ \%\}")
+        self.__cln_regex = re.compile(r"[a-zA-Z0-9_]+")
+        self.__template = None
+
+    def loads(self, json_str):
+        self.__template = json.loads(json_str)
+
+    def load(self, json_path):
+        with open(json_path) as json_in:
+            self.__template = json.load(json_in)
+
+    def generate(self, replace_dict):
+        return self.__scan_nodes(self.__template, replace_dict)
+
+    def __scan_nodes(self, nodes, replace_dict):
+        for k, v in nodes.items():
+            if isinstance(v, collections.abc.Mapping):
+                nodes[k] = self.__scan_nodes(v, replace_dict)
+            else:
+                replace_result = self.__evalulate_value(v, replace_dict)
+                if replace_result[0]:
+                    nodes[k] = replace_result[2]
+                else:
+                    raise Exception("Unable to find a replacement value for '{}. {}'".format(k, replace_result[2]))
+        return nodes
+
+    def __evalulate_value(self, value, replace_dict):
+        not_found_error = "{} not found in replacement dictionary {}"
+        if self.__var_regex.fullmatch(str(value)):
+            replace_key = self.__clean_key(value)
+            if not replace_key[0]:
+                return (False, False, replace_key[1])
+            replace_key = replace_key[1]
+            if replace_key in replace_dict:
+                return (True, True, replace_dict[replace_key])
+            else:
+                return (False, False, not_found_error.format(replace_key, replace_dict))
+        elif self.__arr_regex.fullmatch(str(value)):
+            replace_key = self.__clean_key(value)
+            if not replace_key[0]:
+                return (False, False, replace_key[1])
+            replace_key = replace_key[1]
+            if replace_key in replace_dict:
+                if self.__is_iterable(replace_dict[replace_key]):
+                    return (True, True, replace_dict[replace_key])
+                else:
+                    return (False, False, "{} value must be iterable".format(replace_key))
+            else:
+                return (False, False, not_found_error.format(replace_key, replace_dict))
+        else:
+            return (True, False, value)
+
+    def __is_iterable(self, obj):
+        try:
+            iter(obj)
+            return True
+        except:
+            return False
+
+    def __clean_key(self, key):
+        mtch = self.__cln_regex.search(key)
+        if mtch is None:
+            return (False, "{} is not valid!".format(key))
+        else:
+            return (True, mtch.group(0))
 
 
 class SysfsHwMon:
