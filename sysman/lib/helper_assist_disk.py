@@ -781,8 +781,8 @@ class AssistDiskBuilder:
 
         # create grub.cfg
         with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
-            f.write("set default=0\n")
-            f.write("set timeout=90\n")
+            f.write("set default=1\n")
+            f.write("set timeout=30\n")
             f.write("set gfxmode=auto\n")
             f.write("\n")
 
@@ -803,17 +803,15 @@ class AssistDiskBuilder:
                 f.write("    linux /os/amd64/vmlinuz\n")
                 f.write("    initrd /os/amd64/initramfs.img\n")
                 f.write("}\n")
+                f.write("menuentry \"Boot %s (with Remote Control Agent)\" --class gnu-linux --class os {\n" % (self._diskName))
+                f.write("    linux /os/amd64/vmlinuz rcagent\n")
+                f.write("    initrd /os/amd64/initramfs.img\n")
+                f.write("}\n")
             elif "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
             else:
                 assert False
-            f.write("\n")
-
-            f.write("menuentry \"Boot existing OS\" --class os {\n")
-            f.write("    set root=(hd0)\n")
-            f.write("    chainloader +1\n")
-            f.write("}\n")
             f.write("\n")
 
             if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
