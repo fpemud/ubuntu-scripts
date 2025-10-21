@@ -39,7 +39,6 @@ import platform
 import functools
 import threading
 import subprocess
-import collections.abc
 import strict_hwcfg
 import multiprocessing
 from datetime import datetime

@@ -72,7 +72,6 @@ class FmConst:
     rcWifiSsid = "FPEMUD_OS_ASSIST_DISK"
 
 
-
 class FmParam:
 
     def __init__(self):

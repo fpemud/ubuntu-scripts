@@ -9,7 +9,6 @@ import pathlib
 import strict_hdds
 import strict_hwcfg
 import strict_portage
-from fm_param import FmConst
 from fm_util import Util
 
 
