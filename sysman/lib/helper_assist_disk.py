@@ -275,7 +275,7 @@ class AssistOsBuilder:
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",                # manipulate ntfs filesystem
-                "sys-process/bpytop",
+                "sys-process/btop",
                 "sys-process/lsof",
                 "sys-process/iotop",
                 "x11-terms/kitty",
