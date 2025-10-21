@@ -233,23 +233,6 @@ class Util:
         return False
 
     @staticmethod
-    def ensureAncesterDir(filename):
-        assert os.path.isabs(filename)
-
-        splist = []
-        while True:
-            filename, bf = os.path.split(filename)
-            if bf == "":
-                break
-            splist.insert(0, bf)
-
-        curd = "/"
-        for d in splist[:-1]:
-            curd = os.path.join(curd, d)
-            if not os.path.isdir(curd):
-                os.mkdir(curd)
-
-    @staticmethod
     def getDirFreeSpace(dirname):
         """Returns free space in MB"""
 

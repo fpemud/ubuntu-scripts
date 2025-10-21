@@ -615,24 +615,18 @@ class TargetFeatureAssistOs:
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_config_rcagent(self):
-        class ModifyRcAgentConfig(gstage4.FunctionInChroot):
-            def execute(self, chroot_dir_hostpath):
-                inFullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.conf.in")
-                fullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.conf")
-                os.rename(inFullfn, fullfn)
-                data = JsonTemplate(fullfn).generate({
-                    "rcagent": {
-                        "bluetooth_allowed_mac_addresses": [],                          # FIXME
-                        "bluetooth_pin": Util.generateRandomDigits(4),                  # FIXME
-                        "bluetooth_passkey": Util.generateRandomDigits(6),              # FIXME
-                        "wifi_ssid": FmConst.rcWifiSsid,
-                        "wifi_password": Util.generateRandomDigits(8),                  # FIXME
-                    }
-                })
-                with open(fullfn, "w") as f:
-                    json.dump(data, f, indent=4)
+        custom_script_list = []
 
-        return gstage4.custom_actions.SimpleCustomAction(ModifyRcAgentConfig())
+        argData = {
+            "bluetooth_allowed_mac_addresses": [],                          # FIXME
+            "bluetooth_pin": Util.generateRandomDigits(4),                  # FIXME
+            "bluetooth_passkey": Util.generateRandomDigits(6),              # FIXME
+            "wifi_ssid": FmConst.rcWifiSsid,
+            "wifi_password": Util.generateRandomDigits(8),                  # FIXME
+        }
+        custom_script_list.append(gstage4.scripts.OneLinerScript("/usr/libexec/generate-rcagent-conf '%s'" % (json.dumps(argData))))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_create_livecd_mount_point(self):
         assert False

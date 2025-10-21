@@ -896,23 +896,6 @@ class Util:
         return False
 
     @staticmethod
-    def ensureAncesterDir(filename):
-        assert os.path.isabs(filename)
-
-        splist = []
-        while True:
-            filename, bf = os.path.split(filename)
-            if bf == "":
-                break
-            splist.insert(0, bf)
-
-        curd = "/"
-        for d in splist[:-1]:
-            curd = os.path.join(curd, d)
-            if not os.path.isdir(curd):
-                os.mkdir(curd)
-
-    @staticmethod
     def getDirFreeSpace(dirname):
         """Returns free space in MB"""
 
@@ -2463,104 +2446,6 @@ class ParallelRunSequencialPrint:
                 sys.stdout.flush()
             if self.postFuncList[i] is not None:
                 self.postFuncList[i]()
-
-
-class JsonTemplate:
-
-    # exmple template (tpl.json):
-    # {
-    #    "key": "hard coded value",
-    #    "key2": 1,
-    #    "key3": "{{ variable }}",
-    #    "key4": "{% array %}"
-    # }
-    #
-    # example code:
-    #     obj = JsonTemplates(json_fn="tpl.json")
-    #     data = obj.generate({"variable": "abc", "array": [1, 2, 3]})
-    #     pathlib.Path("output.json").write_text(data)
-    #
-    # example result (output.json):
-    # {
-    #     "key": "hard coded value",
-    #     "key2": 1,
-    #     "key3": "abc",
-    #     "key4": [1, 2, 3]
-    # }
-    #
-
-    def __init__(self, json_obj=None, json_str=None, json_fn=None):
-        if json_obj is not None:
-            assert json_str is None and json_fn is None
-            self.__template = json_obj
-        elif json_str is not None:
-            assert json_obj is None and json_fn is None
-            self.__template = json.loads(json_str)
-        elif json_fn is not None:
-            assert json_obj is None and json_str is None
-            with open(json_fn) as f:
-                self.__template = json.load(f)
-        else:
-            raise Exception("No json data provided")
-
-        self.__var_regex = re.compile(r"\{\{ [a-zA-Z0-9_]+ \}\}")
-        self.__arr_regex = re.compile(r"\{\% [a-zA-Z0-9_]+ \%\}")
-        self.__cln_regex = re.compile(r"[a-zA-Z0-9_]+")
-
-    def generate(self, replace_dict):
-        return self.__scan_nodes(self.__template, replace_dict)
-
-    def __scan_nodes(self, nodes, replace_dict):
-        for k, v in nodes.items():
-            if isinstance(v, collections.abc.Mapping):
-                nodes[k] = self.__scan_nodes(v, replace_dict)
-            else:
-                replace_result = self.__evalulate_value(v, replace_dict)
-                if replace_result[0]:
-                    nodes[k] = replace_result[2]
-                else:
-                    raise Exception("Unable to find a replacement value for '{}. {}'".format(k, replace_result[2]))
-        return nodes
-
-    def __evalulate_value(self, value, replace_dict):
-        not_found_error = "{} not found in replacement dictionary {}"
-        if self.__var_regex.fullmatch(str(value)):
-            replace_key = self.__clean_key(value)
-            if not replace_key[0]:
-                return (False, False, replace_key[1])
-            replace_key = replace_key[1]
-            if replace_key in replace_dict:
-                return (True, True, replace_dict[replace_key])
-            else:
-                return (False, False, not_found_error.format(replace_key, replace_dict))
-        elif self.__arr_regex.fullmatch(str(value)):
-            replace_key = self.__clean_key(value)
-            if not replace_key[0]:
-                return (False, False, replace_key[1])
-            replace_key = replace_key[1]
-            if replace_key in replace_dict:
-                if self.__is_iterable(replace_dict[replace_key]):
-                    return (True, True, replace_dict[replace_key])
-                else:
-                    return (False, False, "{} value must be iterable".format(replace_key))
-            else:
-                return (False, False, not_found_error.format(replace_key, replace_dict))
-        else:
-            return (True, False, value)
-
-    def __is_iterable(self, obj):
-        try:
-            iter(obj)
-            return True
-        except:
-            return False
-
-    def __clean_key(self, key):
-        mtch = self.__cln_regex.search(key)
-        if mtch is None:
-            return (False, "{} is not valid!".format(key))
-        else:
-            return (True, mtch.group(0))
 
 
 class SysfsHwMon:
