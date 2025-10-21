@@ -98,7 +98,18 @@ class FmMain:
             layout = None
         else:
             assert False
+
         bbkiObj = BbkiWrapper(machine, layout=layout)
+        if self.param.runMode in ["normal", "setup"]:
+            be = bbkiObj.getPendingBootEntry()
+        elif self.param.runMode == "prepare":
+            be = bbkiObj.getNewestbootEntry()
+        else:
+            assert False
+
+        print("System OS:")
+        print("    %s" % ("Linux (%s)" % (be.postfix) if be is not None else "None"))
+        print("")
 
         if self.param.runMode in ["normal", "setup"]:
             print("System status:")
@@ -107,35 +118,6 @@ class FmMain:
             else:
                 print("    unstable")
             print("")
-
-        if self.param.runMode in ["normal", "setup"]:
-            print("Main OS:")
-            be = bbkiObj.getPendingBootEntry()
-            if be is None:
-                be = "None"
-            else:
-                be = "Linux (%s)" % (be.postfix)
-            print("    %s" % (be))
-
-            auxOsInfo = bbkiObj.getAuxOsInfo()
-            if len(auxOsInfo) > 0:
-                print("Auxillary OSes:")
-                for item in auxOsInfo:
-                    sys.stdout.write("    %s:" % (item.name))
-                    for i in range(0, 20 - len(item.name)):
-                        sys.stdout.write(" ")
-                    print(item.partition_path)
-        elif self.param.runMode == "prepare":
-            print("Main OS:")
-            be = bbkiObj.get_newest_boot_entry()
-            if be is None:
-                be = "None"
-            else:
-                be = "Linux (%s)" % (be.postfix)
-            print("    %s" % (be))
-        else:
-            assert False
-        print("")
 
         if self.param.runMode in ["normal", "setup"]:
             def __partSize(devpath):
@@ -211,7 +193,7 @@ class FmMain:
             if machine.get_vendor() is not None:
                 print("    %s %s" % (machine.get_vendor(), machine.get_model()))
             else:
-                print("    DIY PC")
+                print("    Assembled PC")
 
             ret = Util.findBackendGraphicsDevices()
             if len(ret) > 0:

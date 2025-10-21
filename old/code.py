@@ -3096,3 +3096,38 @@ class DumbComponentsFile:
 
         return None
 
+
+
+            auxOsInfo = bbkiObj.getAuxOsInfo()
+            if len(auxOsInfo) > 0:
+                print("Auxillary OSes:")
+                for item in auxOsInfo:
+                    sys.stdout.write("    %s:" % (item.name))
+                    for i in range(0, 20 - len(item.name)):
+                        sys.stdout.write(" ")
+                    print(item.partition_path)
+
+
+    def getAuxOsInfo(self):
+        if not FmConst.supportOsProber:
+            return []
+
+        ret = []
+        for line in Util.cmdCall("os-prober").split("\n"):
+            itemList = line.split(":")
+            if len(itemList) != 4:
+                continue
+            if itemList[3] == "linux":
+                continue
+
+            if itemList[1].endswith("(loader)"):               # for Microsoft Windows quirks
+                m = re.fullmatch("(.*?)([0-9]+)", itemList[0])
+                osDesc = itemList[1].replace("(loader)", "").strip()
+                osPart = "%s%d" % (m.group(1), int(m.group(2)) + 1)
+                chain = 4
+                ret.append(bbki.AuxOs(osDesc, bbki.AuxOs.Type.MICROSOFT_WINDOWS, osPart, chain))
+                continue
+            if True:
+                ret.append(bbki.AuxOs(itemList[1], bbki.AuxOs.Type.MICROSOFT_WINDOWS, itemList[0], 1))
+                continue
+        return ret

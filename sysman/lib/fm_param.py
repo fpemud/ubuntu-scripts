@@ -57,7 +57,6 @@ class FmConst:
     assistDiskName = "Fpemud OS Assistant Disk"
     assistDiskLabel = "ASSIST"
 
-    supportOsProber = True
     supportElementTypes = ["cd-album", "game", "movie", "tv-show", "wallpaper"]
 
     buildServerDefaultPort = 2108

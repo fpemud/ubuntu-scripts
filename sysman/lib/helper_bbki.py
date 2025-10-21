@@ -32,6 +32,9 @@ class BbkiWrapper:
     def getPendingBootEntry(self):
         return self._bbkiObj.get_pending_boot_entry()
 
+    def getNewestbootEntry(self):
+        return self._bbkiObj.get_newest_boot_entry()
+
     def sync(self, bootEntrySpec):
         self._bbkiObj.sync(bootEntrySpec)
 
@@ -56,7 +59,7 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.install_bootloader(beList[0], self.getAuxOsInfo(), "")
+        self._bbkiObj.install_bootloader(beList[0], [], "")
 
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
@@ -69,30 +72,6 @@ class BbkiWrapper:
 
     def clean_boot_entry_files(self, pretend=False):
         return self._bbkiObj.clean_boot_entry_files(pretend)
-
-    def getAuxOsInfo(self):
-        if not FmConst.supportOsProber:
-            return []
-
-        ret = []
-        for line in Util.cmdCall("os-prober").split("\n"):
-            itemList = line.split(":")
-            if len(itemList) != 4:
-                continue
-            if itemList[3] == "linux":
-                continue
-
-            if itemList[1].endswith("(loader)"):               # for Microsoft Windows quirks
-                m = re.fullmatch("(.*?)([0-9]+)", itemList[0])
-                osDesc = itemList[1].replace("(loader)", "").strip()
-                osPart = "%s%d" % (m.group(1), int(m.group(2)) + 1)
-                chain = 4
-                ret.append(bbki.AuxOs(osDesc, bbki.AuxOs.Type.MICROSOFT_WINDOWS, osPart, chain))
-                continue
-            if True:
-                ret.append(bbki.AuxOs(itemList[1], bbki.AuxOs.Type.MICROSOFT_WINDOWS, itemList[0], 1))
-                continue
-        return ret
 
 
 class BbkiConfig(bbki.ConfigBase):
