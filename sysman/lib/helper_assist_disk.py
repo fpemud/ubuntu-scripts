@@ -616,7 +616,7 @@ class TargetFeatureAssistOs:
                         "bluetooth_allowed_mac_addresses": [],                  # FIXME
                         "bluetooth_pin": Util.generateRandomDigits(4),
                         "bluetooth_passkey": Util.generateRandomDigits(6),
-                        "wifi_ssid": "FPEMUD_OS_ASSIST_DISK",
+                        "wifi_ssid": FmConst.rcWifiSsid,
                         "wifi_password": Util.generateRandomDigits(8),
                     }
                 })

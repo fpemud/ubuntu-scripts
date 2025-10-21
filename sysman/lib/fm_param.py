@@ -70,6 +70,9 @@ class FmConst:
     corePattern = "|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn)
     corePipeLimit = "0x7fffffff"
 
+    rcWifiSsid = "FPEMUD_OS_ASSIST_DISK"
+
+
 
 class FmParam:
 
