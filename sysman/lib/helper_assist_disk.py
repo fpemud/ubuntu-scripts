@@ -316,7 +316,7 @@ class AssistOsBuilder:
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
             builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
             builder.add_and_run_custom_action("config_services", ftAssistOs.get_custom_action_config_services())
-            builder.add_and_run_custom_action("config_rcagent", ftAssistOs.get_custom_config_rcagent())
+            builder.add_and_run_custom_action("config_rcagent", ftAssistOs.get_custom_action_config_rcagent())
             # builder.add_and_run_custom_action("enable_console_service", ftAssistOs.get_custom_action_enable_console_service())    # FIXME
 
         # step
@@ -613,7 +613,7 @@ class TargetFeatureAssistOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_config_rcagent(self):
+    def get_custom_action_config_rcagent(self):
         custom_script_list = []
 
         argData = {
