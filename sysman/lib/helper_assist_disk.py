@@ -320,8 +320,8 @@ class AssistOsBuilder:
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
             builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
-            builder.add_and_run_custom_action("modify_sshd_cfg", ftAssistOs.get_custom_action_modify_sshd_cfg())
-            builder.add_and_run_custom_action("modify_rcagent_cfg", ftAssistOs.get_custom_action_modify_rcagent_cfg())
+            builder.add_and_run_custom_action("modify_existing_service", ftAssistOs.get_custom_action_modify_existing_service())
+            builder.add_and_run_custom_action("config_rcagent", ftAssistOs.get_custom_config_rcagent())
             builder.add_and_run_custom_action("enable_console_service", ftAssistOs.get_custom_action_enable_console_service())
 
         # step
@@ -593,7 +593,10 @@ class TargetFeatureAssistOs:
         s = gstage4.scripts.CreateFileFunction("/etc/systemd/system/assist-disk-console.service", buf)
         return gstage4.custom_actions.SimpleCustomAction(s)
 
-    def get_custom_action_modify_sshd_cfg(self):
+    def get_custom_action_modify_existing_service(self):
+        custom_script_list = []
+
+        # sshd
         class ModifySshdConfig(gstage4.FunctionInChroot):
             def execute(self, chroot_dir_hostpath):
                 obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
@@ -602,10 +605,20 @@ class TargetFeatureAssistOs:
                 obj.set_using_pam(True)
                 obj.set_permit_root_login("yes")
                 obj.accept_common_environment_variables()
+        custom_script_list.append(ModifySshdConfig())
 
-        return gstage4.custom_actions.SimpleCustomAction(ModifySshdConfig())
+        # NetworkManager
+        class ModifyNetworkManagerConfig(gstage4.FunctionInChroot):
+            def execute(self, chroot_dir_hostpath):
+                fullfn = os.path.join(chroot_dir_hostpath, "usr", "lib", "systemd", "system", "NetworkManager.service")
+                buf = pathlib.Path(fullfn).read_text()
+                # FIXME
+                pathlib.Path(fullfn).write_text(buf)
+        custom_script_list.append(ModifyNetworkManagerConfig())
 
-    def get_custom_action_modify_rcagent_cfg(self):
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    def get_custom_config_rcagent(self):
         class ModifyRcAgentConfig(gstage4.FunctionInChroot):
             def execute(self, chroot_dir_hostpath):
                 inFullfn = os.path.join(chroot_dir_hostpath, "etc", "rcagent.conf.in")
