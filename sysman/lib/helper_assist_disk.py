@@ -623,7 +623,7 @@ class TargetFeatureAssistOs:
             "wifi_ssid": FmConst.rcWifiSsid,
             "wifi_password": Util.generateRandomDigits(8),                  # FIXME
         }
-        custom_script_list.append(gstage4.scripts.OneLinerScript("/usr/libexec/generate-rcagent-conf '%s'" % (json.dumps(argData))))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("/usr/libexec/rc-agent-generate-conf '%s'" % (json.dumps(argData))))
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
