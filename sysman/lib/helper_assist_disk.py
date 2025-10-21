@@ -613,11 +613,11 @@ class TargetFeatureAssistOs:
                 os.rename(inFullfn, fullfn)
                 data = JsonTemplate(fullfn).generate({
                     "rcagent": {
-                        "bluetooth_allowed_mac_addresses": [],                  # FIXME
-                        "bluetooth_pin": Util.generateRandomDigits(4),
-                        "bluetooth_passkey": Util.generateRandomDigits(6),
+                        "bluetooth_allowed_mac_addresses": [],                          # FIXME
+                        "bluetooth_pin": Util.generateRandomDigits(4),                  # FIXME
+                        "bluetooth_passkey": Util.generateRandomDigits(6),              # FIXME
                         "wifi_ssid": FmConst.rcWifiSsid,
-                        "wifi_password": Util.generateRandomDigits(8),
+                        "wifi_password": Util.generateRandomDigits(8),                  # FIXME
                     }
                 })
                 with open(fullfn, "w") as f:
