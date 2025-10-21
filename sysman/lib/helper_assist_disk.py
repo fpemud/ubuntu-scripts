@@ -81,18 +81,17 @@ class AssistOsBuilder:
         ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
         # ftNoVt = gstage4.target_features.DontUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
-        ftNotUsePypy = gstage4.target_features.DontUsePypy()
-        ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
-        # ftKmscon = gstage4.target_features.Kmscon()
-        ftSshServer = gstage4.target_features.SshServer()
-        if self._bHasMemTest:
-            ftMemTest = gstage4.target_features.MemTest()
-        ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
-        ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        ftNoPypy = gstage4.target_features.DontUsePypy()
         ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
         ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
         ftNoSudo = gstage4.target_features.DontUseSudo()
+        ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
+        if self._bHasMemTest:
+            ftMemTest = gstage4.target_features.MemTest()
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
+        ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        ftSshServer = gstage4.target_features.SshServer()
+        ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",
@@ -184,10 +183,9 @@ class AssistOsBuilder:
             ftPreferPythonMagic.update_target_settings(ts)
             # ftNoVt.update_target_settings(ts)
             ftDisableFstab.update_target_settings(ts)
-            ftNotUsePypy.update_target_settings(ts)
+            ftNoPypy.update_target_settings(ts)
             if self._bHasMemTest:
                 ftMemTest.update_target_settings(ts)
-            # ftKmscon.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
             ftNoPolkit.update_target_settings(ts)
@@ -285,13 +283,12 @@ class AssistOsBuilder:
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
-            # ftKmscon.update_world_set(worldSet)
-            ftSshServer.update_world_set(worldSet)
             if self._bHasMemTest:
                 ftMemTest.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
-            ftNetworkManager.update_world_set(worldSet)
             ftZeroConf.update_world_set(worldSet)
+            ftSshServer.update_world_set(worldSet)
+            ftNetworkManager.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
 
@@ -306,11 +303,10 @@ class AssistOsBuilder:
         self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
-            # ftKmscon.update_service_list(serviceList)
-            ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
-            ftNetworkManager.update_service_list(serviceList)
             ftZeroConf.update_service_list(serviceList)
+            ftSshServer.update_service_list(serviceList)
+            ftNetworkManager.update_service_list(serviceList)
 
             builder.action_enable_services(serviceList)
 
