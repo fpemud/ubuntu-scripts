@@ -18,7 +18,6 @@ import strict_portage
 import strict_openssh
 import multiprocessing
 from fm_util import Util
-from fm_util import JsonTemplate
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
