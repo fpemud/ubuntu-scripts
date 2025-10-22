@@ -66,6 +66,14 @@ class AssistOsBuilder:
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
     def build(self, arch, diskFsUuid, wdir):
+        Util.cmdExec(os.path.join(FmConst.libexecDir, "op-build-assist-os.py"),
+                     str(self.infoPrinter.getIndent()),
+                     Util.boolToStr01(bSync),
+                     json.dumps(bootEntrySpec.to_dict())
+
+
+
+
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
         ftPackageManager = gstage4.target_features.UsePortage()
