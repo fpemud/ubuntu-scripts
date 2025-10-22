@@ -7,6 +7,7 @@ import pwd
 import glob
 import time
 import stat
+import json
 import procfs
 import ntplib
 import pathlib
@@ -17,11 +18,11 @@ import strict_pgs
 import strict_fsh
 import strict_pam
 import strict_hdds
-import strict_systemd
 import strict_cups
-import strict_portage
-import strict_hwcfg
 import configparser
+import strict_hwcfg
+import strict_portage
+import strict_systemd
 import strict_nsswitch
 from fm_util import Util
 from fm_util import CcacheLocalService
@@ -230,6 +231,7 @@ class FmSysChecker:
                         self._checkCupsCfg()                    # config in /etc
                         self._checkSystemServiceEnablement()    # config in /etc
                         self._checkSystemService()              # config in /etc
+                        self._checkMrget()                      # config in /etc
                     if True:
                         self._checkSystemTime()                 # dynamic system status
                         self._checkUserLinger()
@@ -1358,6 +1360,55 @@ class FmSysChecker:
 
         # check limit in-effect for all system services
         pass
+
+    def _checkMrget(self):
+        if len(glob.glob("/usr/lib/python*/site-packages/mrget")) == 0:
+            # mrget is not installed
+            return
+
+        cfgPath = "/etc/mrget/mrget.conf"
+
+        def __readCfgFile():
+            sectionDict = {}
+            try:
+                currentSection = None
+                for line in pathlib.Path(cfgPath).read_text().split("\n") + [""]:
+                    if currentSection is None:
+                        line = line.strip()
+                        if line == "" or line.startswith('#'):
+                            continue
+                        if line.startswith('[') and line.endswith(']'):
+                            currentSection = line[1:-1]
+                            currentSectionContent = ""
+                            continue
+                        return (False, False, "%s content is invalid" % (cfgPath))
+                    else:
+                        if len(line.strip()) != 0:
+                            currentSectionContent += line
+                        else:
+                            try:
+                                sectionDict[currentSection] = json.loads(currentSectionContent)
+                            except json.JSONDecodeError:
+                                return (False, False, "%s content is invalid" % (cfgPath))
+                            currentSection = None
+                            del currentSectionContent
+                if currentSection is not None:
+                    return (False, False, "%s content is invalid" % (cfgPath))
+                return (True, True, sectionDict)
+            except FileNotFoundError:
+                return (False, True, "%s is not found" % (cfgPath))
+
+        bSuccess, bCanFix, ret = __readCfgFile()
+        if not bSuccess:
+            if bCanFix and self.bAutoFix:
+                # FIXME:
+                assert False
+            else:
+                self.infoPrinter.printError(ret)
+                return
+        else:
+            # FIXME:
+            # find public-mirror-db
 
     def _checkSystemTime(self):
         # check timezone configuration
