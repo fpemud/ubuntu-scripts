@@ -1368,11 +1368,25 @@ class FmSysChecker:
 
         cfgPath = "/etc/mrget/mrget.conf"
 
+        nbuf = ''
+        nbuf += '[backend:public-mirror-db]\n'
+        nbuf += '{\n'
+        nbuf += '    "type": "http-dir"\n'
+        nbuf += '    "param": {\n'
+        nbuf += '        "urls": [\n'
+        nbuf += '            "https://public-mirror-db.srht.site",\n'
+        nbuf += '            "https://public-mirror-db.codeberg.page"\n'
+        nbuf += '        ],\n'
+        nbuf += '        "aging-time": 86400\n'
+        nbuf += '    }\n'
+        nbuf += '}\n'
+
         def __readCfgFile():
             sectionDict = {}
             try:
+                buf = pathlib.Path(cfgPath).read_text()
                 currentSection = None
-                for line in pathlib.Path(cfgPath).read_text().split("\n") + [""]:
+                for line in buf.split("\n") + [""]:
                     if currentSection is None:
                         line = line.strip()
                         if line == "" or line.startswith('#'):
@@ -1394,22 +1408,48 @@ class FmSysChecker:
                             del currentSectionContent
                 if currentSection is not None:
                     return (False, False, "%s content is invalid." % (cfgPath))
-                return (True, True, sectionDict)
+                return (True, False, (buf, sectionDict))
             except FileNotFoundError:
                 return (False, True, "%s is not found." % (cfgPath))
 
         bSuccess, bReCreate, ret = __readCfgFile()
         if not bSuccess:
             if bReCreate and self.bAutoFix:
-                # FIXME:
-                assert False
+                pathlib.Path(cfgPath).write_text(nbuf)
             else:
                 self.infoPrinter.printError(ret)
-                return
         else:
-            # FIXME:
-            # find public-mirror-db
-            pass
+            buf, sectionDict = ret
+            if "backend:public-mirror-db" not in sectionDict:
+                if self.bAutoFix:
+                    pathlib.Path(cfgPath).write_text(buf.rstrip("\n") + "\n\n" + nbuf)
+                else:
+                    self.infoPrinter.printError('%s has no "public-mirror-db" mirror.' % (cfgPath))
+            else:
+                data = sectionDict["backend:public-mirror-db"]
+                bPass = True
+                if bPass and data.get("type", None) != "http-dir":
+                    bPass = False
+                if bPass and "param" not in data:
+                    bPass = False
+                if bPass and set(data["param"].get("urls", [])) != set(["https://public-mirror-db.srht.site", "https://public-mirror-db.codeberg.page"]):
+                    bPass = False
+                if bPass and data["param"].get("aging-time", None) != 86400:
+                    bPass = False
+                if not bPass:
+                    if self.bAutoFix:
+                        os.makedirs(os.path.dirname(cfgPath), exist_ok=True)
+                        tmpfn = cfgPath + ".tmp"
+                        with open(tmpfn, "w") as f:
+                            for sectionName, sectionData in sectionDict.items():
+                                if sectionName != "backend:public-mirror-db":
+                                    f.write("[%s]\n" % (sectionName))
+                                    f.write(json.dumps(sectionData, indent=4) + "\n")
+                                    f.write("\n")
+                            f.write(nbuf)
+                        os.rename(tmpfn, cfgPath)
+                    else:
+                        self.infoPrinter.printError('%s has invalid "public-mirror-db" mirror.' % (cfgPath))
 
     def _checkSystemTime(self):
         # check timezone configuration
