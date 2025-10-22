@@ -595,6 +595,7 @@ class TargetFeatureAssistOs:
         class ModifySshdConfig(gstage4.FunctionInChroot):
             def execute(self, chroot_dir_hostpath):
                 obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
+                obj.generate_host_key("rsa")
                 obj.generate_host_key("ecdsa")
                 obj.generate_host_key("ed25519")
                 obj.set_using_pam(True)
