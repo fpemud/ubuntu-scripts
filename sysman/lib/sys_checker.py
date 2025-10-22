@@ -1409,6 +1409,7 @@ class FmSysChecker:
         else:
             # FIXME:
             # find public-mirror-db
+            pass
 
     def _checkSystemTime(self):
         # check timezone configuration
