@@ -1,0 +1,3 @@
+[main]
+name = arrans-overlay
+package = dev-lang/flutter-bin
