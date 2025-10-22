@@ -1381,7 +1381,7 @@ class FmSysChecker:
                             currentSection = line[1:-1]
                             currentSectionContent = ""
                             continue
-                        return (False, False, "%s content is invalid" % (cfgPath))
+                        return (False, False, "%s content is invalid." % (cfgPath))
                     else:
                         if len(line.strip()) != 0:
                             currentSectionContent += line
@@ -1389,14 +1389,14 @@ class FmSysChecker:
                             try:
                                 sectionDict[currentSection] = json.loads(currentSectionContent)
                             except json.JSONDecodeError:
-                                return (False, False, "%s content is invalid" % (cfgPath))
+                                return (False, False, "%s content is invalid." % (cfgPath))
                             currentSection = None
                             del currentSectionContent
                 if currentSection is not None:
-                    return (False, False, "%s content is invalid" % (cfgPath))
+                    return (False, False, "%s content is invalid." % (cfgPath))
                 return (True, True, sectionDict)
             except FileNotFoundError:
-                return (False, True, "%s is not found" % (cfgPath))
+                return (False, True, "%s is not found." % (cfgPath))
 
         bSuccess, bReCreate, ret = __readCfgFile()
         if not bSuccess:
