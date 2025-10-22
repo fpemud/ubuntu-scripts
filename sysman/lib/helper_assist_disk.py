@@ -607,7 +607,7 @@ class TargetFeatureAssistOs:
             def execute(self, chroot_dir_hostpath):
                 fullfn = os.path.join(chroot_dir_hostpath, "usr", "lib", "systemd", "system", "NetworkManager.service")
                 buf = pathlib.Path(fullfn).read_text()
-                # FIXME
+                buf = re.sub(r"^Description=.*$", r"\g<0>\nConditionKernelCommandLine=!rcagent", buf, flags=re.M)
                 pathlib.Path(fullfn).write_text(buf)
         custom_script_list.append(ModifyNetworkManagerConfig())
 
