@@ -1398,9 +1398,9 @@ class FmSysChecker:
             except FileNotFoundError:
                 return (False, True, "%s is not found" % (cfgPath))
 
-        bSuccess, bCanFix, ret = __readCfgFile()
+        bSuccess, bReCreate, ret = __readCfgFile()
         if not bSuccess:
-            if bCanFix and self.bAutoFix:
+            if bReCreate and self.bAutoFix:
                 # FIXME:
                 assert False
             else:
