@@ -25,12 +25,11 @@ from stage4_gentoo import FpemudOsCustomActions
 mrget.init(system_or_user=True)
 
 p = InfoPrinter(indent=int(sys.argv[1]))                        # FIXME: print should be done by infoPrinter
-arch = sys.argv[1]
-profile = sys.argv[2]
-stage3File = sys.argv[3]
-snapshotFile = sys.argv[4]
+arch = sys.argv[2]
+profile = sys.argv[3]
+stage3File = sys.argv[4]
+snapshotFile = sys.argv[5]
 workDirPath = sys.argv[6]
-bHasMemTest = (sys.argv[7] != "0")
 
 overlayDb = CloudOverlayDb()
 if not overlayDb.isUpdateComplete():
