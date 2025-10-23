@@ -566,7 +566,7 @@ class TargetFeatureAssistOs:
                 obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
                 obj.generate_host_key("rsa")
                 obj.generate_host_key("ecdsa")
-                obj.generate_host_key("ed25519")
+                # obj.generate_host_key("ed25519")      # FIXME paramiko does not support generating this key
                 obj.set_using_pam(True)
                 obj.set_permit_root_login("yes")
                 obj.accept_common_environment_variables()
