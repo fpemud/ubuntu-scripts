@@ -53,7 +53,8 @@ class Stage4GentooBuilder:
                      str(self._p.getIndent()),
                      arch,
                      self._stage4Info[arch]["profile"],
-                     self._stage4Info[arch]["stage3-file"],
+                     self._stage4Info[arch]["stage3-file"][0],
+                     self._stage4Info[arch]["stage3-file"][1],
                      self._snapshotFile,
                      workDirPath)
 

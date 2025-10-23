@@ -28,10 +28,11 @@ p = InfoPrinter(indent=int(sys.argv[1]))                        # FIXME: print s
 arch = sys.argv[2]
 profile = sys.argv[3]
 stage3File = sys.argv[4]
-snapshotFile = sys.argv[5]
-diskFsUuid = sys.argv[6]
-wdir = gstage4.WorkDir(sys.argv[7])
-bHasMemTest = (sys.argv[8] != "0")
+stage3DigestFile = sys.argv[5]
+snapshotFile = sys.argv[6]
+diskFsUuid = sys.argv[7]
+wdir = gstage4.WorkDir(sys.argv[8])
+bHasMemTest = (sys.argv[9] != "0")
 
 overlayDb = CloudOverlayDb()
 if not overlayDb.isUpdateComplete():
@@ -177,7 +178,7 @@ if True:
 
 # step
 p.printInfo("- Extracting seed stage...")
-with gstage4.seed_stages.GentooStage3Archive(*stage3File) as ss:
+with gstage4.seed_stages.GentooStage3Archive(stage3File, digest_filepath=stage3DigestFile) as ss:
     builder.action_unpack(ss)
 
 # step
