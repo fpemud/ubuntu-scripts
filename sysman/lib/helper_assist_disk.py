@@ -70,7 +70,7 @@ class AssistOsBuilder:
                      self._snapshotFile,
                      diskFsUuid,
                      wdir.path,
-                     self._bHasMemTest)
+                     "1" if self._bHasMemTest else "0")
 
     def updateInitramfs(self, diskFsUuid, wdir):
         buf = """
