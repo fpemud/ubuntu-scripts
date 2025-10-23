@@ -69,7 +69,7 @@ class AssistOsBuilder:
                      self._targetSystemInfo[arch]["stage3-file"],
                      self._snapshotFile,
                      diskFsUuid,
-                     wdir.getPath(),
+                     wdir.path,
                      self._bHasMemTest)
 
     def updateInitramfs(self, diskFsUuid, wdir):
