@@ -477,7 +477,7 @@ try:
         elif args.op == "flush-user":
             ret = FmMain(param).doFlushUser(args.username)
         elif args.op == "install-package":
-            ret = FmMain(param).installPackage(args.package_name, args.test)
+            ret = FmMain(param).installPackage(args.package_name, args.test, args.ignore_mask)
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
         elif args.op == "install-element":

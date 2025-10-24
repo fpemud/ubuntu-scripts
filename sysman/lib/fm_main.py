@@ -532,7 +532,7 @@ class FmMain:
         layman.disableOverlayPackage(overlayName, pkgName)
         return 0
 
-    def installPackage(self, pkgName, bTest):
+    def installPackage(self, pkgName, bTest, bIgnoreMask):
         self.param.sysUpdater.installPackage(pkgName, bTest)
         return 0
 
