@@ -53,47 +53,7 @@ class FmSysUpdater:
                 bootEntrySpec = self._getBbkiSpec(machine)
 
             # update some files in /etc/portage directory
-            if True:
-                portageConfigDir = strict_portage.cfg.PortageConfigDir()
-
-                fpemudOs = FpemudOs()
-
-                ts = gstage4.TargetSettings()
-                fpemudOs.update_target_settings(ts)
-
-                def __errCb(checkCode, message):
-                    raise Exception(message)
-
-                # /etc/portage/repo.postsync.d directory
-                if len(ts.repo_postsync_patch_directories) > 0:
-                    reposPostSyncDir = portageConfigDir.get_repo_postsync_dir_obj()
-                    c = reposPostSyncDir.create_checker(auto_fix=True, error_callback=__errCb)
-                    fpemudOs.checkPortageConfigDirByTargetSettings(reposPostSyncDir, c, ts, True, __errCb)
-
-                # /etc/portage/package.license file
-                if len(ts.pkg_license) > 0:
-                    packageLicense = portageConfigDir.get_package_license_obj(file_or_dir=True)
-                    with packageLicense.create_checker(auto_fix=True, error_callback=__errCb) as c:
-                        fpemudOs.checkPortageConfigDirByTargetSettings(packageLicense, c, ts, True, __errCb)
-
-                # /etc/portage/package.mask directory
-                if True:
-                    packageMask = portageConfigDir.get_package_mask_obj(file_or_dir=False)
-                    c = packageMask.create_checker(auto_fix=True, error_callback=__errCb)
-                    fpemudOs.checkPortageConfigDirByTargetSettings(packageMask, c, ts, True, __errCb)
-
-                # /etc/portage/package.use directory
-                if True:
-                    packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
-                    c = packageUse.create_checker(auto_fix=True, error_callback=__errCb)
-                    fpemudOs.checkPortageConfigDirByTargetSettings(packageUse, c, ts, True, __errCb)
-
-                # /etc/portage/package.env and /etc/portage/env directory
-                if True:
-                    packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
-                    with packageEnv.create_checker(auto_fix=True, error_callback=__errCb) as c:
-                        c.check_self()
-                        fpemudOs.checkPortageConfigDirByTargetSettings(packageEnv, c, ts, True, __errCb)
+            self._updateSomeFiles()
 
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
@@ -184,6 +144,34 @@ class FmSysUpdater:
         #                     self.infoPrinter.printInfo("- Type: %s, Source: %s, Index: %s..." % (elem.etype, elem.esource, elem.eindex))
         #                     cachedPartNameList = [x.pname for x in elem.get_parts() if x.get_local_path() is not None]
         #                     elem.cache(cachedPartNameList)
+
+    def installPackage(self, pkgName, bTest):
+        self.infoPrinter.printInfo(">> Preparing...")
+        if True:
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
+
+            DynCfgModifier.update()
+
+            # update some files in /etc/portage directory
+            self._updateSomeFiles()
+
+            print("")
+
+        with RemoteOrLocalBuild(self.infoPrinter) as obj:
+            # add pre-enabled overlays and packages
+            with obj.getExecContext(syncDownType="system") as ctx:
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-sync.py"),
+                         str(self.infoPrinter.getIndent()),
+                         Util.boolToStr01(False),               # specify False here so that no synchronization would happen
+                         "")
+
+            # emerge package
+            with obj.getExecContext(syncDownType="system") as ctx:
+                self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-package.py"),
+                         pkgName,
+                         Util.boolToStr01(bTest))
 
     def stablize(self):
         machine = strict_hwcfg.probe()
@@ -350,3 +338,44 @@ class FmSysUpdater:
             "kernel_addon_params": tKernelAddonDict,
             "initramfs_params": {},
         })
+
+    def _updateSomeFiles(self):
+        portageConfigDir = strict_portage.cfg.PortageConfigDir()
+        fpemudOs = FpemudOs()
+
+        ts = gstage4.TargetSettings()
+        fpemudOs.update_target_settings(ts)
+
+        def __errCb(checkCode, message):
+            raise Exception(message)
+
+        # /etc/portage/repo.postsync.d directory
+        if len(ts.repo_postsync_patch_directories) > 0:
+            reposPostSyncDir = portageConfigDir.get_repo_postsync_dir_obj()
+            c = reposPostSyncDir.create_checker(auto_fix=True, error_callback=__errCb)
+            fpemudOs.checkPortageConfigDirByTargetSettings(reposPostSyncDir, c, ts, True, __errCb)
+
+        # /etc/portage/package.license file
+        if len(ts.pkg_license) > 0:
+            packageLicense = portageConfigDir.get_package_license_obj(file_or_dir=True)
+            with packageLicense.create_checker(auto_fix=True, error_callback=__errCb) as c:
+                fpemudOs.checkPortageConfigDirByTargetSettings(packageLicense, c, ts, True, __errCb)
+
+        # /etc/portage/package.mask directory
+        if True:
+            packageMask = portageConfigDir.get_package_mask_obj(file_or_dir=False)
+            c = packageMask.create_checker(auto_fix=True, error_callback=__errCb)
+            fpemudOs.checkPortageConfigDirByTargetSettings(packageMask, c, ts, True, __errCb)
+
+        # /etc/portage/package.use directory
+        if True:
+            packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
+            c = packageUse.create_checker(auto_fix=True, error_callback=__errCb)
+            fpemudOs.checkPortageConfigDirByTargetSettings(packageUse, c, ts, True, __errCb)
+
+        # /etc/portage/package.env and /etc/portage/env directory
+        if True:
+            packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
+            with packageEnv.create_checker(auto_fix=True, error_callback=__errCb) as c:
+                c.check_self()
+                fpemudOs.checkPortageConfigDirByTargetSettings(packageEnv, c, ts, True, __errCb)

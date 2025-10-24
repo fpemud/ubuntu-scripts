@@ -16,13 +16,14 @@ from helper_pkg_warehouse import CloudOverlayDb
 
 p = InfoPrinter(indent=int(sys.argv[1]))
 bSync = Util.str01ToBool(sys.argv[2])
-bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
+bootEntrySpecStr = sys.argv[3]                  # this argument can be "" when (bSync == False)
 
 mrget.init(system_or_user=True)
 
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
+    bootEntrySpec = bbki.BootEntrySpec(json.loads(bootEntrySpecStr))
     BbkiWrapper(None, bStrict=False).sync(bootEntrySpec)
     print("")
 
