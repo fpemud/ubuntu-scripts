@@ -532,56 +532,8 @@ class FmMain:
         layman.disableOverlayPackage(overlayName, pkgName)
         return 0
 
-    def installPackage(self, pkgName, bTest, overlayName, overlayVcsType, overlayUrl):
-        assert (overlayVcsType is None and overlayUrl is None) or (overlayName is not None and overlayVcsType is not None and overlayUrl is not None)
-
-        if overlayName is not None and "/" not in pkgName:
-            return self._die("Category not specified when installing package from overlay.")
-
-        # modify dynamic config
-        self.infoPrinter.printInfo(">> Preparing...")
-        layman = None
-        if True:
-            self.param.sysChecker.init(False, False)
-            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
-            DynCfgModifier.update()
-            layman = EbuildOverlays()
-            print("")
-
-        # add overlay
-        if overlayName is not None and not layman.isOverlayExist(overlayName):
-            # update overlay database
-            self.infoPrinter.printInfo(">> Updating overlay database...")
-            overlayDb = CloudOverlayDb()
-            overlayDb.update()
-            print("")
-
-            # add overlay
-            if overlayVcsType is None:
-                if not overlayDb.hasOverlay(overlayName):
-                    return self._die("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName))
-                overlayVcsType, overlayUrl = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
-                self.infoPrinter.printInfo(">> Adding %s overlay \"%s\" from \"%s\"..." % (overlayVcsType, overlayName, overlayUrl))
-            else:
-                self.infoPrinter.printInfo(">> Adding overlay...")
-            layman.addTransientOverlay(overlayName, overlayVcsType, overlayUrl)
-            print("")
-
-        # enable overlay package
-        # FIXME: should enable deps
-        if overlayName is not None and layman.getOverlayType(overlayName) == "transient":
-            self.infoPrinter.printInfo(">> Enable package \"%s\" in overlay \"%s\"..." % (pkgName, overlayName))
-            layman.enableOverlayPackage(overlayName, pkgName)
-            print("")
-
-        # emerge package
-        with RemoteOrLocalBuild(self.infoPrinter) as obj:
-            with obj.getExecContext(syncDownType="system") as ctx:
-                self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
-                ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-package.py"),
-                         pkgName,
-                         Util.boolToStr01(bTest))
-
+    def installPackage(self, pkgName, bTest):
+        self.param.sysUpdater.installPackage(pkgName, bTest)
         return 0
 
     def uninstallPackage(self, packageName):
