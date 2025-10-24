@@ -1,0 +1,4 @@
+[main]
+name = pazuzu-overlay
+url = mirror://github/Pa3u3u/pazuzu-overlay
+package = app-misc/taskwarrior-tui

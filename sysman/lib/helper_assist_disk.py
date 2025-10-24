@@ -4,6 +4,7 @@
 import os
 import re
 import io
+import json
 import socket
 import shutil
 import pycdlib
@@ -66,11 +67,12 @@ class AssistOsBuilder:
                      str(self._p.getIndent()),
                      arch,
                      self._targetSystemInfo[arch]["profile"],
-                     self._targetSystemInfo[arch]["stage3-file"],
+                     self._targetSystemInfo[arch]["stage3-file"][0],
+                     self._targetSystemInfo[arch]["stage3-file"][1],
                      self._snapshotFile,
                      diskFsUuid,
-                     wdir.getPath(),
-                     self._bHasMemTest)
+                     wdir.path,
+                     "1" if self._bHasMemTest else "0")
 
     def updateInitramfs(self, diskFsUuid, wdir):
         buf = """
@@ -566,7 +568,7 @@ class TargetFeatureAssistOs:
                 obj = strict_openssh.ServerSysCfg(prefix=chroot_dir_hostpath)
                 obj.generate_host_key("rsa")
                 obj.generate_host_key("ecdsa")
-                obj.generate_host_key("ed25519")
+                # obj.generate_host_key("ed25519")      # FIXME paramiko does not support generating this key
                 obj.set_using_pam(True)
                 obj.set_permit_root_login("yes")
                 obj.accept_common_environment_variables()

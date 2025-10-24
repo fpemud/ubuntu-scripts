@@ -47,17 +47,18 @@ class Stage4GentooBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def build(self, arch, workDir):
+    def build(self, arch, workDirPath):
         # for debugging purpose, use a local-op executable
         Util.cmdExec(os.path.join(FmConst.libexecDir, "lop-build-stage4-gentoo.py"),
                      str(self._p.getIndent()),
                      arch,
                      self._stage4Info[arch]["profile"],
-                     self._stage4Info[arch]["stage3-file"],
+                     self._stage4Info[arch]["stage3-file"][0],
+                     self._stage4Info[arch]["stage3-file"][1],
                      self._snapshotFile,
-                     workDir)
+                     workDirPath)
 
-        return gstage4.WorkDir(workDir)
+        return gstage4.WorkDir(workDirPath)
 
 
 class FpemudOs:
