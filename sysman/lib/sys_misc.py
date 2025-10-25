@@ -108,9 +108,9 @@ class FmOtherHostManager:
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, overlayDb, machine)
         if bWithStage4 and wdirStage4WinXp is None:
-            stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd)
+            stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter)
         if bWithStage4 and wdirStage4Win7 is None:
-            stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
+            stage4Win7Builder = Stage4Win7Builder(self.infoPrinter)
 
         # download files if neccessary
         if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:

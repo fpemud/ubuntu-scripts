@@ -79,7 +79,6 @@ class FmParam:
 
         self.singletonFile = "/run/sysman"
         self.tmpDir = "/tmp/sysman"
-        self.tmpDirOnHdd = "/var" + self.tmpDir
 
         self.runMode = None             # "normal" | "prepare" | "setup"
 

@@ -439,7 +439,6 @@ else:
 try:
     with SingletonProcess(param.singletonFile):
         Util.forceDelete(param.tmpDir)
-        os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         # as a system utility, we use mrget's system cache
         mrget.init(system_or_user=True)
@@ -495,7 +494,6 @@ try:
         else:
             assert False
 
-        Util.forceDelete(param.tmpDirOnHdd)
         Util.forceDelete(param.tmpDir)
         if ret != 0:
             sys.exit(ret)

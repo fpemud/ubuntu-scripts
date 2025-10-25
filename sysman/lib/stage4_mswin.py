@@ -9,7 +9,7 @@ from fm_param import FmConst
 
 class Stage4WinXpBuilder:
 
-    def __init__(self, infoPrinter, tmpDir):
+    def __init__(self, infoPrinter):
         self._arch = wstage4.Arch.X86
         self._version = wstage4.Version.WINDOWS_XP
         self._edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
@@ -71,7 +71,7 @@ class Stage4WinXpBuilder:
 
 class Stage4Win7Builder:
 
-    def __init__(self, infoPrinter, tmpDir):
+    def __init__(self, infoPrinter):
         self._arch = wstage4.Arch.X86_64
         self._version = wstage4.Version.WINDOWS_7
         self._edition = wstage4.Edition.WINDOWS_7_ULTIMATE
