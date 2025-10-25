@@ -214,6 +214,12 @@ class Util:
                         raise
 
     @staticmethod
+    def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize):
+        excludeArgs = " ".join(f'-x {x}' for x in excludeList)
+        with TempChdir(srcDir):
+            subprocess.check_call("zip -r -s %s %s %s *" % (volumeSize, excludeArgs, dstFile), shell=True)
+
+    @staticmethod
     def generateAllZeroMachineId():
         return '0' * 32
 
