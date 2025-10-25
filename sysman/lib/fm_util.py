@@ -190,17 +190,23 @@ class Util:
 
     @staticmethod
     def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
-        with tempfile.TemporaryDirectory() as tmpDir:
-            # it sucks that "-x" argument of 7z doesn't work, so that we must copy files to tmpDir
-            for fn in os.listdir(srcDir):
-                if fn in excludeList:
-                    continue
-                fullfn = os.path.join(srcDir, fn)
-                subprocess.check_call(["cp", "-r", fullfn, tmpDir])
-            # compress
-            with TempChdir(tmpDir):
+        assert all("/" not in x for x in excludeList)
+
+        if len(excludeList) == 0:
+            with TempChdir(srcDir):
                 subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
                 os.rename(dstFile + ".001", dstFile)
+        else:
+            # it sucks that "-x" argument of 7z doesn't work, so that we must copy files to tmpDir
+            with tempfile.TemporaryDirectory() as tmpDir:
+                for fn in os.listdir(srcDir):
+                    if fn in excludeList:
+                        continue
+                    fullfn = os.path.join(srcDir, fn)
+                    subprocess.check_call(["cp", "-r", fullfn, tmpDir])
+                with TempChdir(tmpDir):
+                    subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+                    os.rename(dstFile + ".001", dstFile)
 
     @staticmethod
     def generateAllZeroMachineId():
