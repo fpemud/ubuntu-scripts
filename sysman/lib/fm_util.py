@@ -193,15 +193,16 @@ class Util:
         assert all("/" not in x for x in excludeList)
 
         if len(excludeList) == 0:
-            subprocess.check_call("ntfsclone -q --save-image --new-serial --output - %s | xz -c | split -b %s - %s." % (srcFile, volumeSize, dstFile), shell=True)
+            # we use "DEVNULL" for stdout, because "-q" is still not totally quiet
+            subprocess.check_call("ntfsclone -q -s --new-serial -o - %s | xz -c | split -b %s - %s." % (srcFile, volumeSize, dstFile), shell=True, stdout=subprocess.DEVNULL)
         else:
             with tempfile.TemporaryDirectory() as tmpDir:
                 fullfn = os.path.join(tmpDir, "image")
-                subprocess.check_call(["ntfsclone", "-q", "--output", fullfn, srcFile])
+                subprocess.check_call(["ntfsclone", "-q", "-o", fullfn, srcFile], stdout=subprocess.DEVNULL)
                 with TmpMount(fullfn, fstype="ntfs-3g") as mp:
                     for e in excludeList:
                         Util.forceDelete(os.path.join(mp.mountpoint, e))
-                subprocess.check_call("ntfsclone -q --save-image --new-serial --output - %s | xz -c | split -b %s - %s." % (fullfn, volumeSize, dstFile), shell=True)
+                subprocess.check_call("ntfsclone -q -s --new-serial -o - %s | xz -c | split -b %s - %s." % (fullfn, volumeSize, dstFile), shell=True, stdout=subprocess.DEVNULL)
 
         # if there's only one volume, remove postfix
         fullfnList = glob.glob(dstFile + ".*")
