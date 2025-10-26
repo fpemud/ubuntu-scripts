@@ -212,6 +212,16 @@ class Util:
 
     @staticmethod
     def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize, compressType="normal"):
+        for e in excludeList:
+            assert not e.startswith(".") and not e.startswith("/") and os.path.normpath(e) == e
+            if "*" not in e:
+                fullfn = os.path.join(srcDir, e)
+                assert os.path.isfile(fullfn)
+            else:
+                assert e.endswith("/*") and "*" not in e[:-2]
+                fullfn = os.path.join(srcDir, e[:-2])
+                assert os.path.isdir(fullfn)
+
         assert compressType in ["normal", "best"]
 
         compressArgs = "-9" if compressType == "best" else ""
