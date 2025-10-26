@@ -215,8 +215,14 @@ class Util:
         assert compressType in ["normal", "best"]
 
         compressArgs = "-9" if compressType == "best" else ""
-        excludeArgs = " ".join(f'-x \"{x}\"' for x in excludeList)
-        subprocess.check_call("zip -q -r -s %s %s %s %s %s" % (volumeSize, compressArgs, excludeArgs, dstFile, srcDir), shell=True)
+
+        if len(excludeList) > 0:
+            excludeArgs = "-x " + " ".join(f"'{x}'" for x in excludeList)
+        else:
+            excludeArgs = ""
+
+        # "-x" arguments must be at last
+        subprocess.check_call("zip -q -r -s %s %s %s %s %s" % (volumeSize, compressArgs, dstFile, srcDir, excludeArgs), shell=True)
 
     @staticmethod
     def generateAllZeroMachineId():
