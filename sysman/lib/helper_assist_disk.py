@@ -235,19 +235,23 @@ class AssistDiskBuilder:
         # copy gentoo stage4 files
         for wdir in self._wdirStage4GentooList:
             # each volume must have size of 4G because we are using vfat file system
+            excludeList = [
+                "System Volume Information",  # exclude NTFS file system state
+            ]
             dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
             Util.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
 
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                Util.compressMultiVolumeZip(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.zip"), [], "4G", compressType="best")
+                Util.compressMultiVolumeZip(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.zip"), excludeList, "4G", compressType="best")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
             excludeList = [
                 "Boot", "bootmgr",            # exclude boot files, we will recreate BIOS/EFI boot files when installing to target machine
                 "BOOTSECT.BAK",               # exclude recovery file
+                "System Volume Information",  # exclude NTFS file system state
             ]
             with self._wdirStage4Win7.mount_image_file() as m:
                 Util.compressMultiVolumeZip(m.drive_c_dir, os.path.join(dataDir, "mswin_7-drive_c.zip"), excludeList, "4G", compressType="best")
