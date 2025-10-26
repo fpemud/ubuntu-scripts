@@ -197,7 +197,7 @@ class Util:
         else:
             with tempfile.TemporaryDirectory() as tmpDir:
                 fullfn = os.path.join(tmpDir, "image")
-                subprocess.check_call("ntfsclone --output %s" % (fullfn))
+                subprocess.check_call("ntfsclone --output %s %s" % (fullfn, srcFile))
                 with TmpMount(fullfn, fstype="ntfs-3g") as mp:
                     for e in excludeList:
                         Util.forceDelete(os.path.join(mp, e))
