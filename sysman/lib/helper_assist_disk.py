@@ -206,8 +206,8 @@ class AssistDiskBuilder:
 
             Util.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
             try:
-                mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
-                self._exportToDir(mp)
+                mnt = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
+                self._exportToDir(mnt)
             finally:
                 subprocess.check_call(["umount", mntDir])
                 Util.loopUnMount(loopFile)
@@ -219,21 +219,21 @@ class AssistDiskBuilder:
 
         partDevPath = Util.formatDisk(devPath, "mbr", fsType="fat", fsUuid=self._diskFsUuid, label=self._diskLabel)
         with TmpMount(partDevPath) as mp:
-            mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
-            self._exportToDir(mp)
+            mnt = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
+            self._exportToDir(mnt)
 
-    def _exportToDir(self, mp):
+    def _exportToDir(self, mnt):
         # each volume must have size of 4G because we are using vfat file system
         # FIXME: 4G reports too large error, why?
         volumeSize = "2G"
 
-        uuid = Util.getBlkDevUuid(mp.partition)
+        uuid = Util.getBlkDevUuid(mnt.partition)
         if uuid == "":
-            raise Exception("can not get FS-UUID for %s" % (mp.partition))
+            raise Exception("can not get FS-UUID for %s" % (mnt.partition))
 
-        osDir = os.path.join(mp.mountpoint, "os")
+        osDir = os.path.join(mnt.mountpoint, "os")
         os.mkdir(osDir)
-        dataDir = os.path.join(mp.mountpoint, "data")
+        dataDir = os.path.join(mnt.mountpoint, "data")
         os.mkdir(dataDir)
 
         # copy gentoo stage4 files
@@ -243,8 +243,8 @@ class AssistDiskBuilder:
 
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
-            with self._wdirStage4WinXp.mount_image_file(stage=1) as mp:
-                Util.cloneNtfsMultiVolumeXz(mp.drive_c_loop_file, os.path.join(dataDir, "mswin_xp-drive_c.img.xz"), [], volumeSize)
+            with self._wdirStage4WinXp.mount_image_file(stage=1) as m:
+                Util.cloneNtfsMultiVolumeXz(m.drive_c_loop_file, os.path.join(dataDir, "mswin_xp-drive_c.img.xz"), [], volumeSize)
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
@@ -252,8 +252,8 @@ class AssistDiskBuilder:
                 "Boot", "bootmgr",            # exclude boot files, we will recreate BIOS/EFI boot files when installing to target machine
                 "BOOTSECT.BAK",               # exclude recovery file
             ]
-            with self._wdirStage4Win7.mount_image_file(stage=1) as mp:
-                Util.cloneNtfsMultiVolumeXz(mp.drive_c_loop_file, os.path.join(dataDir, "mswin_7-drive_c.img.xz"), excludeList, volumeSize)
+            with self._wdirStage4Win7.mount_image_file(stage=1) as m:
+                Util.cloneNtfsMultiVolumeXz(m.drive_c_loop_file, os.path.join(dataDir, "mswin_7-drive_c.img.xz"), excludeList, volumeSize)
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:
@@ -277,7 +277,7 @@ class AssistDiskBuilder:
 
         # install grub
         s = grub_install.Source(sp)
-        t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
+        t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mnt)
         if "amd64" in self._targetSysDict:
             t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
             t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
@@ -287,7 +287,7 @@ class AssistDiskBuilder:
         t.install_data_files(s, locales="*", fonts="*", themes="*")
 
         # create grub.cfg
-        with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
+        with open(os.path.join(mnt.mountpoint, "grub", "grub.cfg"), "w") as f:
             f.write("set default=1\n")
             f.write("set timeout=30\n")
             f.write("set gfxmode=auto\n")
@@ -358,7 +358,7 @@ class AssistDiskBuilder:
 
         # create livecd
         # FIXME: it sucks that genkernel's initrd requires this file
-        with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
+        with open(os.path.join(mnt.mountpoint, "livecd"), "w") as f:
             f.write("")
 
 
