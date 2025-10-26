@@ -207,13 +207,8 @@ class Util:
                     fullfn = os.path.join(srcDir, fn)
                     subprocess.check_call(["cp", "-r", fullfn, tmpDir])
                 with TempChdir(tmpDir):
-                    try:
-                        subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
-                        os.rename(dstFile + ".001", dstFile)
-                    except subprocess.CalledProcessError as e:
-                        print("error", tmpDir, "7z a %s * -v%s" % (dstFile, volumeSize))
-                        time.sleep(10000)
-                        raise
+                    subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+                    os.rename(dstFile + ".001", dstFile)
 
     @staticmethod
     def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize, compressType="normal"):
