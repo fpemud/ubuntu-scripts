@@ -200,7 +200,7 @@ class Util:
                 subprocess.check_call(["ntfsclone", "-q", "--output", fullfn, srcFile])
                 with TmpMount(fullfn, fstype="ntfs-3g") as mp:
                     for e in excludeList:
-                        Util.forceDelete(os.path.join(mp, e))
+                        Util.forceDelete(os.path.join(mp.mountpoint, e))
                 subprocess.check_call("ntfsclone -q --save-image --new-serial --output - %s | xz -c | split -b %s - %s." % (fullfn, volumeSize, dstFile), shell=True)
 
         # if there's only one volume, remove postfix
