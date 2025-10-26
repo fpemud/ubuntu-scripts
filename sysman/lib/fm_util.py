@@ -190,6 +190,8 @@ class Util:
 
     @staticmethod
     def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
+        # this function is not used, 7z sucks that it is too fragile, it often fails because strange reasons, like NOT_IMPL
+
         assert all("/" not in x for x in excludeList)
 
         if len(excludeList) == 0:
@@ -214,10 +216,13 @@ class Util:
                         raise
 
     @staticmethod
-    def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize):
+    def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize, compressType="normal"):
+        assert compressType in ["normal", "best"]
+
+        compressArgs = "-9" if compressType == "best" else ""
         excludeArgs = " ".join(f'-x {x}' for x in excludeList)
         with TempChdir(srcDir):
-            subprocess.check_call("zip -r -s %s %s %s *" % (volumeSize, excludeArgs, dstFile), shell=True)
+            subprocess.check_call("zip -r -s %s %s %s %s *" % (volumeSize, compressArgs, excludeArgs, dstFile), shell=True)
 
     @staticmethod
     def generateAllZeroMachineId():

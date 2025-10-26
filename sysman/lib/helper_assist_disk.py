@@ -241,7 +241,7 @@ class AssistDiskBuilder:
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.7z"), [], "4G")
+                Util.compressMultiVolumeZip(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.zip"), [], "4G", compressType="best")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
@@ -250,7 +250,7 @@ class AssistDiskBuilder:
                 "BOOTSECT.BAK",               # exclude recovery file
             ]
             with self._wdirStage4Win7.mount_image_file() as m:
-                Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_7-drive_c.7z"), excludeList, "4G")
+                Util.compressMultiVolumeZip(m.drive_c_dir, os.path.join(dataDir, "mswin_7-drive_c.zip"), excludeList, "4G", compressType="best")
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:
