@@ -189,29 +189,31 @@ class Util:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
-        # this function is not used, 7z sucks that it is too fragile, it often fails because strange reasons, like NOT_IMPL
-
+    def cloneNtfsMultiVolumeXz(srcFile, dstFile, excludeList, volumeSize):
         assert all("/" not in x for x in excludeList)
 
         if len(excludeList) == 0:
-            with TempChdir(srcDir):
-                subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
-                os.rename(dstFile + ".001", dstFile)
+            subprocess.check_call("ntfsclone --save-image --new-serial --output - %s | xz -c | split -b %s - %s." % (srcFile, volumeSize, dstFile), shell=True)
         else:
-            # it sucks that "-x" argument of 7z doesn't work, so that we must copy files to tmpDir
             with tempfile.TemporaryDirectory() as tmpDir:
-                for fn in os.listdir(srcDir):
-                    if fn in excludeList:
-                        continue
-                    fullfn = os.path.join(srcDir, fn)
-                    subprocess.check_call(["cp", "-r", fullfn, tmpDir])
-                with TempChdir(tmpDir):
-                    subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
-                    os.rename(dstFile + ".001", dstFile)
+                fullfn = os.path.join(tmpDir, "image")
+                subprocess.check_call("ntfsclone --output %s" % (fullfn))
+                with TmpMount(fullfn, fstype="ntfs-3g") as mp:
+                    for e in excludeList:
+                        Util.forceDelete(os.path.join(mp, e))
+                subprocess.check_call("ntfsclone --save-image --new-serial --output - %s | xz -c | split -b %s - %s." % (fullfn, volumeSize, dstFile), shell=True)
+
+        # if there's only one volume, remove postfix
+        fullfnList = glob.glob(dstFile + ".*")
+        assert len(fullfnList) > 0
+        if len(fullfnList) == 1:
+            assert fullfnList[0].endswith(".aa")
+            os.rename(fullfnList[0], dstFile)
 
     @staticmethod
     def compressMultiVolumeZip(srcDir, dstFile, excludeList, volumeSize, compressType="normal"):
+        # when excluding a file, file relative path should be specified, for example "foo/bar"
+        # when excluding a directory, directory relative path with a trailing slash and asterisk should be specified, for example "foo/bar/*"
         for e in excludeList:
             assert not e.startswith(".") and not e.startswith("/") and os.path.normpath(e) == e
             if "*" not in e:
@@ -2169,13 +2171,17 @@ class PhysicalDiskMounts:
 
 class TmpMount:
 
-    def __init__(self, path, options=""):
+    def __init__(self, path, fstype="", options=""):
         self._path = path
+        self._fstype = fstype
         self._opts = options
         self._tmppath = tempfile.mkdtemp()
 
         try:
             cmd = ["mount"]
+            if self._fstype != "":
+                cmd.append("-t")
+                cmd.append(self._fstype)
             if self._opts != "":
                 cmd.append("-o")
                 cmd.append(self._opts)

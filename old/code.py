@@ -3131,3 +3131,28 @@ class DumbComponentsFile:
                 ret.append(bbki.AuxOs(itemList[1], bbki.AuxOs.Type.MICROSOFT_WINDOWS, itemList[0], 1))
                 continue
         return ret
+
+
+
+
+    @staticmethod
+    def compressMultiVolume7z(srcDir, dstFile, excludeList, volumeSize):
+        # this function is not used, 7z sucks that it is too fragile, it often fails because strange reasons, like NOT_IMPL
+
+        assert all("/" not in x for x in excludeList)
+
+        if len(excludeList) == 0:
+            with TempChdir(srcDir):
+                subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+                os.rename(dstFile + ".001", dstFile)
+        else:
+            # it sucks that "-x" argument of 7z doesn't work, so that we must copy files to tmpDir
+            with tempfile.TemporaryDirectory() as tmpDir:
+                for fn in os.listdir(srcDir):
+                    if fn in excludeList:
+                        continue
+                    fullfn = os.path.join(srcDir, fn)
+                    subprocess.check_call(["cp", "-r", fullfn, tmpDir])
+                with TempChdir(tmpDir):
+                    subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+                    os.rename(dstFile + ".001", dstFile)
