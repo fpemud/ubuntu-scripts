@@ -217,7 +217,7 @@ class Util:
         compressArgs = "-9" if compressType == "best" else ""
         excludeArgs = " ".join(f'-x {x}' for x in excludeList)
         with TempChdir(srcDir):
-            subprocess.check_call("zip -r -s %s %s %s %s *" % (volumeSize, compressArgs, excludeArgs, dstFile), shell=True)
+            subprocess.check_call("zip -q -r -s %s %s %s %s *" % (volumeSize, compressArgs, excludeArgs, dstFile), shell=True)
 
     @staticmethod
     def generateAllZeroMachineId():
