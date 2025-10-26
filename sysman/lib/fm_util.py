@@ -221,8 +221,10 @@ class Util:
         else:
             excludeArgs = ""
 
-        # "-x" arguments must be at last
-        subprocess.check_call("zip -q -r -s %s %s %s %s %s" % (volumeSize, compressArgs, dstFile, srcDir, excludeArgs), shell=True)
+        with TempChdir(srcDir):
+            # we must change current directory so that parent directories is not included in the zip file
+            # "-x" arguments must be at last
+            subprocess.check_call("zip -q -r -s %s %s %s . %s" % (volumeSize, compressArgs, dstFile, excludeArgs), shell=True)
 
     @staticmethod
     def generateAllZeroMachineId():
