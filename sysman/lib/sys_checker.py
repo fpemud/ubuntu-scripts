@@ -309,7 +309,7 @@ class FmSysChecker:
             for hdd in diskList:
                 with self.infoPrinter.printInfoAndIndent("- Doing basic hardware check for %s(%s)" % (hdd, Util.getBlkDevModel(hdd))):
                     rc, out = Util.cmdCallWithRetCode("smartctl", "-H", hdd)
-                    if re.search("failure", out, re.I) is not None:
+                    if re.search("FAILED", out, re.I) is not None:
                         self.infoPrinter.printError("HDD health check failed! Run \"smartctl -H %s\" to do future inspection!" % (hdd))
         else:
             with self.infoPrinter.printInfoAndIndent("- Starting extensive hardware test for %s(%s)" % (hdd, Util.getBlkDevModel(hdd))):
