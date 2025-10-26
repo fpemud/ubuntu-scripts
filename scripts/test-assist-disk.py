@@ -33,8 +33,8 @@ class Handy:
     @staticmethod
     def usage():
         msg = ""
-        msg += 'Usage: %s install <assist-disk-path>' % (sys.argv[0])
-        msg += '       %s run <assist-disk-path>' % (sys.argv[0])
+        msg += 'Usage: %s install <assist-disk-path>\n' % (sys.argv[0])
+        msg += '       %s run' % (sys.argv[0])
         return msg
 
 
