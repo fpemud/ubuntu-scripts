@@ -61,11 +61,13 @@ if __name__ == "__main__":
         vmCmd += " -device isa-fdc"
         vmCmd += " -device VGA"
         vmCmd += " -device usb-tablet"
-        vmCmd += " -blockdev 'driver=file,filename=%s,node-name=main-disk,cache.no-flush=on' -device ide-hd,bus=ide.0,unit=0,drive=main-disk" % (imageFullfn)
-        if testFullfn.startswith("/dev/"):
-            vmCmd += " -drive file=%s,if=none,id=usb-disk,format=raw -device usb-storage,drive=usb-disk" % (testFullfn)
-        else:
-            vmCmd += " -blockdev 'driver=file,filename=%s,node-name=usb-disk,cache.no-flush=on' -device usb-storage,drive=usb-disk" % (testFullfn)
+        vmCmd += " -blockdev 'node-name=main-disk,driver=file,filename=%s,cache.no-flush=on' -device ide-hd,bus=ide.0,unit=0,drive=main-disk" % (imageFullfn)
+        if True:
+            if testFullfn.startswith("/dev/"):
+                vmCmd += " -drive 'id=usb-stick,if=none,format=raw,file=%s'" % (testFullfn)
+            else:
+                vmCmd += " -blockdev 'node-name=usb-stick,driver=file,filename=%s,cache.no-flush=on'" % (testFullfn)
+            vmCmd += " -device usb-storage,drive=usb-stick,removable=on"
         vmCmd += " -boot order=n"
         subprocess.check_call(vmCmd, shell=True)
 
