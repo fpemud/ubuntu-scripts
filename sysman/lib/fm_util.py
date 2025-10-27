@@ -324,7 +324,7 @@ class Util:
         sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
-        # FIXME: some FUSE doesn't support truncate which mksquashfs uses, mksquashfs-4.7.3 -stream can eliminate the need for tmpfs
+        # FIXME: some FUSE doesn't support truncate which mksquashfs uses, -stream in mksquashfs-4.7.3 can eliminate the need for tmpfs
         with tempfile.TemporaryDirectory() as tmpDir:
             tmpSqfsfile = os.path.join(tmpDir, "rootfs.sqfs")
             if len(exclude) > 0:
