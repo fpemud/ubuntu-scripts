@@ -76,8 +76,6 @@ if __name__ == "__main__":
             if testFullfn.startswith("/dev/"):
                 vendorId, modelId = Util.getDiskUsbVendorModel(testFullfn)
                 vmCmd += " -device usb-host,vendorid=0x%s,productid=0x%s" % (vendorId, modelId)
-                # vmCmd += " -blockdev 'node-name=usb-stick-file,driver=file,filename=%s'" % (testFullfn)
-                # vmCmd += " -blockdev 'node-name=usb-stick,driver=raw,file=usb-stick-file'"
             else:
                 vmCmd += " -blockdev 'node-name=usb-stick,driver=file,filename=%s,cache.no-flush=on'" % (testFullfn)
                 vmCmd += " -device usb-storage,drive=usb-stick,removable=on"
