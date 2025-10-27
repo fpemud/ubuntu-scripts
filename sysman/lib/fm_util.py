@@ -324,10 +324,15 @@ class Util:
         sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
-        if len(exclude) > 0:
-            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)), shell=True)
-        else:
-            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile), shell=True)
+        # FIXME: some FUSE don't support truncate which mksquashfs uses, mksquashfs-4.7.3 -stream can eliminate the need for tmpfs
+        with tempfile.TemporaryDirectory() as tmpDir:
+            tmpSqfsfile = os.path.join(tmpDir, "rootfs.sqfs")
+            if len(exclude) > 0:
+                subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, tmpSqfsfile, " ".join(exclude)), shell=True)
+            else:
+                subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, tmpSqfsfile), shell=True)
+            shutil.move(tmpSqfsfile, sqfsFile)
+
         subprocess.check_call("sha512sum %s > %s" % (sqfsFile, sqfsSumFile), shell=True)
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks
