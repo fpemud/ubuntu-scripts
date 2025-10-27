@@ -55,16 +55,20 @@ if __name__ == "__main__":
 
         vmCmd = "qemu-system-x86_64"
         vmCmd += " -no-user-config -nodefaults"
-        vmCmd += " -machine q35,usb=on,accel=kvm -cpu host -smp 2,sockets=1,cores=2,threads=1"
+        vmCmd += " -machine q35,usb=on,accel=kvm"
+        vmCmd += " -cpu host -smp 2,sockets=1,cores=2,threads=1"
         vmCmd += " -m 4096M"
         vmCmd += " -rtc base=localtime"
         vmCmd += " -device isa-fdc"
         vmCmd += " -device VGA"
         vmCmd += " -device usb-tablet"
-        vmCmd += " -blockdev 'node-name=main-disk,driver=file,filename=%s,cache.no-flush=on' -device ide-hd,bus=ide.0,unit=0,drive=main-disk" % (imageFullfn)
+        if True:
+            vmCmd += " -blockdev 'node-name=main-disk,driver=file,filename=%s,cache.no-flush=on'" % (imageFullfn)
+            vmCmd += " -device ide-hd,bus=ide.0,unit=0,drive=main-disk"
         if True:
             if testFullfn.startswith("/dev/"):
-                vmCmd += " -drive 'id=usb-stick,if=none,format=raw,file=%s'" % (testFullfn)
+                vmCmd += " -blockdev 'node-name=usb-stick-file,driver=file,filename=%s'" % (testFullfn)
+                vmCmd += " -blockdev 'node-name=usb-stick,driver=raw,file=usb-stick-file'"
             else:
                 vmCmd += " -blockdev 'node-name=usb-stick,driver=file,filename=%s,cache.no-flush=on'" % (testFullfn)
             vmCmd += " -device usb-storage,drive=usb-stick,removable=on"
@@ -79,13 +83,16 @@ if __name__ == "__main__":
 
         vmCmd = "qemu-system-x86_64"
         vmCmd += " -no-user-config -nodefaults"
-        vmCmd += " -machine q35,usb=on,accel=kvm -cpu host -smp 2,sockets=1,cores=2,threads=1"
+        vmCmd += " -machine q35,usb=on,accel=kvm"
+        vmCmd += " -cpu host -smp 2,sockets=1,cores=2,threads=1"
         vmCmd += " -m 4096M"
         vmCmd += " -rtc base=localtime"
         vmCmd += " -device isa-fdc"
         vmCmd += " -device VGA"
         vmCmd += " -device usb-tablet"
-        vmCmd += " -blockdev 'driver=file,filename=%s,node-name=main-disk,cache.no-flush=on' -device ide-hd,bus=ide.0,unit=0,drive=main-disk" % (imageFullfn)
+        if True:
+            vmCmd += " -blockdev 'node-name=main-disk,driver=file,filename=%s,cache.no-flush=on'" % (imageFullfn)
+            vmCmd += " -device ide-hd,bus=ide.0,unit=0,drive=main-disk"
         subprocess.check_call(vmCmd, shell=True)
 
         sys.exit(0)
