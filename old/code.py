@@ -3156,3 +3156,31 @@ class DumbComponentsFile:
                 with TempChdir(tmpDir):
                     subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
                     os.rename(dstFile + ".001", dstFile)
+
+
+    @staticmethod
+    def findBackendGraphicsDevices():
+        ret = []
+        context = pyudev.Context()
+        for device in context.list_devices(subsystem='drm'):
+            if "uaccess" in device.tags:
+                continue
+            if re.fullmatch("card[0-9]+", device.sys_name) is None:
+                continue
+            assert device.device_node is not None
+            ret.append(device.device_node)
+        return ret
+
+    @staticmethod
+    def getVendorIdAndDeviceIdByDevNode(path):
+        # FIXME:
+        # 1. should not udev, we can get sysfs directory major and minor id
+        # 2. some device don't have "device" directory in sysfs (why)
+        # 3. maybe we should raise Exceptionn when failure
+        context = pyudev.Context()
+        for device in context.list_devices():
+            if device.device_node == path:
+                fn1 = os.path.join(device.sys_path, "device", "vendor")
+                fn2 = os.path.join(device.sys_path, "device", "device")
+                return (int(pathlib.Path(fn1).read_text(), 16), int(pathlib.Path(fn2).read_text(), 16))
+        return None

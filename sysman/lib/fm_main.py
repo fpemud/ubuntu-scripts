@@ -191,32 +191,23 @@ class FmMain:
             else:
                 print("    Assembled PC")
 
-            ret = Util.findBackendGraphicsDevices()
+            ret = Util.hwcfgGetGraphicsCardComponents(machine)
             if len(ret) > 0:
                 totalMem = 0
                 totalFlopsForFp32 = 0
-                for path in ret:
-                    rc = Util.getVendorIdAndDeviceIdByDevNode(path)
-                    if rc is None:
+                for x in ret:
+                    if hasattr(x, "get_memory_size") and hasattr(x, "get_flops"):
+                        totalMem += x.get_memory_size()
+                        totalFlopsForFp32 += x.get_flops("fp32")
+                    else:
+                        # unknown if any of the component does not support advanced function such as get_memory_size()
                         totalMem = None
+                        totalFlopsForFp32 = None
                         break
-                    info = DevHwInfoDb.getDevHwInfo(rc[0], rc[1])
-                    if info is None:
-                        totalMem = None
-                        break
-                    if "mem" not in info or not isinstance(info["mem"], int):
-                        totalMem = None
-                        break
-                    if "fp32" not in info or not isinstance(info["fp32"], int):
-                        totalMem = None
-                        break
-                    totalMem += info["mem"]
-                    totalFlopsForFp32 += info["fp32"]
-
-                totalStr = "unknown"
                 if totalMem is not None:
                     totalStr = "%s %s" % (Util.formatSize(totalMem), Util.formatFlops(totalFlopsForFp32))
-
+                else:
+                    totalStr = "unknown"
                 print("Backend graphics devices:")
                 print("    %s (total: %s)" % (" ".join(ret), totalStr))
 
