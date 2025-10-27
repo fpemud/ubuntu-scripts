@@ -9,8 +9,8 @@ import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds
-import strict_portage
 import strict_hwcfg
+import strict_portage
 from datetime import datetime
 from fm_util import Util
 from stage4_gentoo import TargetFeatureFpemudOs
