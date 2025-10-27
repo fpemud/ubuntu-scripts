@@ -198,7 +198,7 @@ class Util:
         else:
             with tempfile.TemporaryDirectory() as tmpDir:
                 fullfn = os.path.join(tmpDir, "image")
-                subprocess.check_call("ntfsclone -q -o %s %s" % (fullfn, srcFile), shell=True, stdout=subprocess.DEVNULL)       # ntfsclone prints the redundant info into stdout under theses arguments, really sucks
+                subprocess.check_call("ntfsclone -q -o %s %s" % (fullfn, srcFile), shell=True, stdout=subprocess.DEVNULL)       # ntfsclone prints the redundant message into stdout (not stderr like the above and below) under theses arguments, how sucking it is
                 with TmpMount(fullfn, fstype="ntfs-3g") as mp:
                     for e in excludeList:
                         Util.forceDelete(os.path.join(mp.mountpoint, e))
