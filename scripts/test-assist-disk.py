@@ -4,6 +4,7 @@
 import os
 import sys
 import shutil
+import pyudev
 import subprocess
 
 
@@ -26,6 +27,12 @@ class Util:
     def die(message):
         print(message, file=sys.stderr)
         sys.exit(1)
+
+    @staticmethod
+    def getDiskUsbVendorModel(devPath):
+        ctx = pyudev.Context()
+        deviceObj = pyudev.Devices.from_device_file(ctx, devPath)
+        return (deviceObj.properties["ID_USB_VENDOR_ID"], deviceObj.properties["ID_USB_MODEL_ID"])
 
 
 class Handy:
@@ -67,11 +74,13 @@ if __name__ == "__main__":
             vmCmd += " -device ide-hd,bus=ide.0,unit=0,drive=main-disk"
         if True:
             if testFullfn.startswith("/dev/"):
-                vmCmd += " -blockdev 'node-name=usb-stick-file,driver=file,filename=%s'" % (testFullfn)
-                vmCmd += " -blockdev 'node-name=usb-stick,driver=raw,file=usb-stick-file'"
+                vendorId, modelId = Util.getDiskUsbVendorModel(testFullfn)
+                vmCmd += " -device usb-host,vendorid=0x%s,productid=0x%s" % (vendorId, modelId)
+                # vmCmd += " -blockdev 'node-name=usb-stick-file,driver=file,filename=%s'" % (testFullfn)
+                # vmCmd += " -blockdev 'node-name=usb-stick,driver=raw,file=usb-stick-file'"
             else:
                 vmCmd += " -blockdev 'node-name=usb-stick,driver=file,filename=%s,cache.no-flush=on'" % (testFullfn)
-            vmCmd += " -device usb-storage,drive=usb-stick,removable=on"
+                vmCmd += " -device usb-storage,drive=usb-stick,removable=on"
         vmCmd += " -boot order=n"
         subprocess.check_call(vmCmd, shell=True)
 
