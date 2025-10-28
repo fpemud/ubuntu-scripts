@@ -52,3 +52,6 @@ Most Unix signals have no equivalent in Telnet
 telnet can't send a command to server to execute, can't pass return code of a command
 
 https://status.anye.xyz/
+
+
+SANDBOX_PREDICT="/usr/local"
