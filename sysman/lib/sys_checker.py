@@ -403,13 +403,27 @@ class FmSysChecker:
                     self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
     def _checkRootfsLayout(self, deepCheck):
-        # general check
+        # file system layout check
         obj = strict_fsh.RootFs()
         obj.check(deep_check=deepCheck, auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
-        # addtional check: /usr/local should not exist
+        # /usr/local should not exist
         if os.path.exists("/usr/local"):
             self.infoPrinter.printError("/usr/local should not exist.")
+
+        # check /etc/sandbox.conf, or else some ebuild files automatically create /usr/local with no file in it
+        try:
+            fullfn = "/etc/sandbox.conf"
+            buf = pathlib.Path(fullfn).read_text()
+            buf = "\n" + buf + "\n"
+            if '\nSANDBOX_PREDICT="/usr/local"\n' not in buf:
+                if self.bAutoFix:
+                    buf = buf.strip("\n") + '\nSANDBOX_PREDICT="/usr/local"\n'
+                    pathlib.Path(fullfn).write_text(buf)
+                else:
+                    self.infoPrinter.printError('Directory "/usr/local" in not configured in "%s".' % (fullfn))
+        except FileNotFoundError:
+            pass
 
     def _checkPreMountRootfsLayout(self):
         mRootfs = PhysicalDiskMounts.find_root_entry()
