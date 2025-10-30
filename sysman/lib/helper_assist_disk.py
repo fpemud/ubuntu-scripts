@@ -292,13 +292,10 @@ class AssistDiskBuilder:
             f.write("set timeout=30\n")
             f.write("set gfxmode=auto\n")
             f.write("\n")
-
-            f.write("insmod efi_gop\n")
-            f.write("insmod efi_uga\n")
-            f.write("insmod gfxterm\n")
             f.write("insmod all_video\n")
             f.write("insmod videotest\n")
             f.write("insmod videoinfo\n")
+            f.write("insmod gfxterm\n")
             f.write("terminal_output gfxterm\n")
             f.write("\n")
 
