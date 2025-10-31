@@ -1314,6 +1314,14 @@ class Util:
         return True
 
     @staticmethod
+    def portagePkgNameVerToPkgName(pkgNameVer):
+        parts = pkgNameVer.split('-')
+        while len(parts) > 1:
+            if re.search(r'r?[0-9\.]', parts[-1]):
+                parts = parts[:-1]
+        return "-".join(parts)
+
+    @staticmethod
     def portageIsPkgInstalled(pkgName):
         """pkgName can be package-name or package-atom"""
 
@@ -1384,6 +1392,13 @@ class Util:
             fileSet |= nret
 
         return fileSet
+
+    @staticmethod
+    def portageGetPkgAllUseFlags(pkgAtom):
+        vartree = portage.db[portage.root]["vartree"]
+        cpv_list = vartree.dbapi.match(pkgAtom)
+        latest_cpv = cpv_list[0]
+        return vartree.dbapi.aux_get(latest_cpv, ["IUSE"])[0].split()
 
     @staticmethod
     def portageGetPkgEnabledUseFlags(pkgAtom):
