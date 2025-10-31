@@ -316,7 +316,7 @@ class PkgWarehouse:
                 pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
                 useList = Util.portageGetPkgAllUseFlags(pkgName)
                 if any(re.fullmatch("%s_targets_.*", x) for x in useList) and defaultUse not in useList:
-                    raise Exception("some world packages \"%s\" has no USE flag \"%s\"" % (defaultUse))
+                    raise Exception("package \"%s\" has no USE flag \"%s\"" % (pkgName, defaultUse))
 
             fnContent = ""
             fnContent += "# default version\n"
