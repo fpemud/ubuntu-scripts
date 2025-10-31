@@ -502,6 +502,9 @@ class PkgWarehouse:
 
         assert False
 
+    def _pythonCheckWorldPackagesOfTargetUseFlag(self, useFlag):
+        return True
+
     def __pythonGetSingleTargetUseFlag(self, useFlag):
         return useFlag.replace("python_targets_", "python_single_target_")
 
@@ -549,6 +552,9 @@ class PkgWarehouse:
             return (True, "")
 
         assert False
+
+    def _rubyCheckWorldPackagesOfTargetUseFlag(self, useFlag):
+        return True
 
 
 class EbuildRepositories:
