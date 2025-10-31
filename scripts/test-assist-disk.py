@@ -5,10 +5,23 @@ import os
 import sys
 import shutil
 import pyudev
+import parted
 import subprocess
 
 
 class Util:
+
+    @staticmethod
+    def isMbrOrGpt(devPath):
+        # Use parted to get disk information
+        dev = parted.getDevice(devPath)
+        disk = parted.newDisk(dev)
+        if disk.type == "msdos":
+            return True
+        elif disk.type == "gpt":
+            return False
+        else:
+            assert False
 
     @staticmethod
     def forceDelete(path):
@@ -40,7 +53,7 @@ class Handy:
     @staticmethod
     def usage():
         msg = ""
-        msg += 'Usage: %s install <assist-disk-path>\n' % (sys.argv[0])
+        msg += 'Usage: %s install <assist-disk-path> <--bios|--efi>\n' % (sys.argv[0])
         msg += '       %s run' % (sys.argv[0])
         return msg
 
@@ -54,9 +67,11 @@ if __name__ == "__main__":
     testType = sys.argv[1]
 
     if testType == "install":
-        if len(sys.argv) < 3:
+        if len(sys.argv) < 4:
             Util.die(Handy.usage())
         testFullfn = sys.argv[2]
+        if sys.argv[3] not in ["--bios", "--efi"]:
+            Util.die(Handy.usage())
 
         subprocess.check_call(["dd", "if=/dev/zero", "of=%s" % (imageFullfn), "bs=%d" % (1024 * 1024), "count=%d" % (4096), "conv=sparse"], stderr=subprocess.DEVNULL)
 
@@ -66,6 +81,8 @@ if __name__ == "__main__":
         vmCmd += " -cpu host -smp 2,sockets=1,cores=2,threads=1"
         vmCmd += " -m 4096M"
         vmCmd += " -rtc base=localtime"
+        if sys.argv[3] == "efi":
+            vmCmd += " -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/OvmfX64/OVMF_CODE.fd"
         vmCmd += " -device isa-fdc"
         vmCmd += " -device VGA"
         vmCmd += " -device usb-tablet"
@@ -94,6 +111,8 @@ if __name__ == "__main__":
         vmCmd += " -cpu host -smp 2,sockets=1,cores=2,threads=1"
         vmCmd += " -m 4096M"
         vmCmd += " -rtc base=localtime"
+        if not Util.isMbrOrGpt(imageFullfn):
+            vmCmd += " -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/OvmfX64/OVMF_CODE.fd"
         vmCmd += " -device isa-fdc"
         vmCmd += " -device VGA"
         vmCmd += " -device usb-tablet"
@@ -103,5 +122,5 @@ if __name__ == "__main__":
         subprocess.check_call(vmCmd, shell=True)
 
         sys.exit(0)
-    
+
     Util.die('Test type should be "install" or "run")')

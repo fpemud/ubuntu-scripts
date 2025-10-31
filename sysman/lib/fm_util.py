@@ -24,7 +24,6 @@ import asyncio
 import asyncio_pool
 import socket
 import struct
-import pyudev
 import random
 import fnmatch
 import termios
