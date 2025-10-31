@@ -89,12 +89,14 @@ class PkgWarehouse:
                                      self.__pythonGetDefaultTargetsUseFlag,
                                      self.__pythonCompareTargetsUseFlag,
                                      self.__pythonCheckMainPackageOfTargetUseFlag,
+                                     self.__pythonCheckWorldPackagesOfTargetUseFlag,
                                      self.__pythonGetSingleTargetUseFlag)
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
                                      self.__rubyCompareDefaultTargetsUseFlag,
                                      self.__rubyCheckMainPackageOfTargetUseFlag,
+                                     self.__rubyCheckWorldPackagesOfTargetUseFlag,
                                      None)
 
     def refreshTargetUseFlags(self):
@@ -104,12 +106,14 @@ class PkgWarehouse:
                                                   self.__pythonGetDefaultTargetsUseFlag,
                                                   self.__pythonCompareTargetsUseFlag,
                                                   self.__pythonCheckMainPackageOfTargetUseFlag,
+                                                  self.__pythonCheckWorldPackagesOfTargetUseFlag,
                                                   self.__pythonGetSingleTargetUseFlag)
         bModified |= self._operateTargetsUseFlags(False,
                                                   "91", "ruby",
                                                   self.__rubyGetDefaultTargetsUseFlag,
                                                   self.__rubyCompareDefaultTargetsUseFlag,
                                                   self.__rubyCheckMainPackageOfTargetUseFlag,
+                                                  self.__rubyCheckWorldPackagesOfTargetUseFlag,
                                                   None)
         return bModified
 
@@ -293,7 +297,7 @@ class PkgWarehouse:
                 f.write(fnContent)
         return bModify
 
-    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag, getSingleTargetUseFlag):
+    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag, checkWorldPackagesOfTargetUseFlag, getSingleTargetUseFlag):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s-targets" % (id, name))
 
         # default use flag
@@ -311,6 +315,10 @@ class PkgWarehouse:
             ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
             if not ret:
                 raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse))
+
+            ret, worldPackageList = checkWorldPackagesOfTargetUseFlag(defaultUse)
+            if not ret:
+                raise Exception("some world packages \"%s\" has no USE flag \"%s\"" % (defaultUse))
 
             fnContent = ""
             fnContent += "# default version\n"
@@ -502,8 +510,8 @@ class PkgWarehouse:
 
         assert False
 
-    def _pythonCheckWorldPackagesOfTargetUseFlag(self, useFlag):
-        return True
+    def __pythonCheckWorldPackagesOfTargetUseFlag(self, useFlag):
+        return (True, None)
 
     def __pythonGetSingleTargetUseFlag(self, useFlag):
         return useFlag.replace("python_targets_", "python_single_target_")
@@ -553,8 +561,8 @@ class PkgWarehouse:
 
         assert False
 
-    def _rubyCheckWorldPackagesOfTargetUseFlag(self, useFlag):
-        return True
+    def __rubyCheckWorldPackagesOfTargetUseFlag(self, useFlag):
+        return (True, None)
 
 
 class EbuildRepositories:
