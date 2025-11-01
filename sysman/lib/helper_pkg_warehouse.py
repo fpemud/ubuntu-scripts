@@ -77,15 +77,27 @@ class PkgWarehouse:
         ret = glob.glob(os.path.join(FmConst.portageCfgSetsDir, "maint-*"))
         return ["@" + os.path.basename(x) for x in ret]
 
-    def checkPythonTargetUseFlagVersionMatching(self):
-        rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
+    def checkHardwareUseFlags(self, machine):
+        self._operateHardwareUseFlags(True, "30", "hardware", machine)
+
+    def refreshHardwareUseFlags(self, machine):
+        return self._operateHardwareUseFlags(False, "30", "hardware", machine)
+
+    def getCurrentPythonVersion(self):
+        rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc != 0:
-            return []
+            return None
+        return ver
+
+    def checkPythonVersionMatching(self):
+        rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
+        if rc != 0:
+            return (None, [])
 
         targetsUsePrefix = "python_targets_"
         singleTargetUsePrefix = "python_single_target_"
-        targetsUseFlag = targetsUsePrefix + out.replace(".", "_")
-        singleTargetUseFlag = singleTargetUsePrefix + out.replace(".", "_")
+        targetsUseFlag = targetsUsePrefix + ver.replace(".", "_")
+        singleTargetUseFlag = singleTargetUsePrefix + ver.replace(".", "_")
 
         errMsgList = []
         for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
@@ -100,21 +112,25 @@ class PkgWarehouse:
                     if singleTargetUseFlag not in allUseList:
                         errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
 
-        return errMsgList
+        return (ver, errMsgList)
 
-    def checkHardwareUseFlags(self, machine):
-        self._operateHardwareUseFlags(True, "30", "hardware", machine)
-
-    def refreshHardwareUseFlags(self, machine):
-        return self._operateHardwareUseFlags(False, "30", "hardware", machine)
-
-    def checkTargetUseFlags(self):
+    def checkPythonTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
                                      "90", "python",
                                      self.__pythonGetDefaultTargetsUseFlag,
                                      self.__pythonCompareTargetsUseFlag,
                                      self.__pythonCheckMainPackageOfTargetUseFlag,
                                      self.__pythonGetSingleTargetUseFlag)
+
+    def refreshPythonTargetUseFlags(self):
+        return self._operateTargetsUseFlags(False,
+                                            "90", "python",
+                                            self.__pythonGetDefaultTargetsUseFlag,
+                                            self.__pythonCompareTargetsUseFlag,
+                                            self.__pythonCheckMainPackageOfTargetUseFlag,
+                                            self.__pythonGetSingleTargetUseFlag)
+
+    def checkRubyTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
@@ -122,21 +138,13 @@ class PkgWarehouse:
                                      self.__rubyCheckMainPackageOfTargetUseFlag,
                                      None)
 
-    def refreshTargetUseFlags(self):
-        bModified = False
-        bModified |= self._operateTargetsUseFlags(False,
-                                                  "90", "python",
-                                                  self.__pythonGetDefaultTargetsUseFlag,
-                                                  self.__pythonCompareTargetsUseFlag,
-                                                  self.__pythonCheckMainPackageOfTargetUseFlag,
-                                                  self.__pythonGetSingleTargetUseFlag)
-        bModified |= self._operateTargetsUseFlags(False,
-                                                  "91", "ruby",
-                                                  self.__rubyGetDefaultTargetsUseFlag,
-                                                  self.__rubyCompareDefaultTargetsUseFlag,
-                                                  self.__rubyCheckMainPackageOfTargetUseFlag,
-                                                  None)
-        return bModified
+    def refreshRubyTargetUseFlags(self):
+        return self._operateTargetsUseFlags(False,
+                                            "91", "ruby",
+                                            self.__rubyGetDefaultTargetsUseFlag,
+                                            self.__rubyCompareDefaultTargetsUseFlag,
+                                            self.__rubyCheckMainPackageOfTargetUseFlag,
+                                            None)
 
     def checkLinguasUseFlags(self):
         self._operateLinguasUseFlags(True, "97", "linguas")

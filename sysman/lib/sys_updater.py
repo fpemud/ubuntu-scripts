@@ -54,7 +54,7 @@ class FmSysUpdater:
             if bootEntrySpec is None:
                 bootEntrySpec = self._getBbkiSpec(machine)
 
-            errMsgList = PkgWarehouse().checkPythonTargetUseFlagVersionMatching()
+            pythonVer, errMsgList = PkgWarehouse().checkPythonVersionMatching()
             if len(errMsgList) > 0:
                 raise FmError('Unable to proceed, some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
 
@@ -137,6 +137,9 @@ class FmSysUpdater:
                 self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-9999.py"))
 
+
+
+
         # FIXME
         # with self.infoPrinter.printInfoAndIndent(">> Updating elements..."):
         #     with elemlib.Library(system_library_or_user_library=True) as sysLib:
@@ -161,7 +164,7 @@ class FmSysUpdater:
 
             machine = strict_hwcfg.probe()
 
-            errMsgList = PkgWarehouse().checkPythonTargetUseFlagVersionMatching()
+            pythonVer, errMsgList = PkgWarehouse().checkPythonVersionMatching()
             if len(errMsgList) > 0:
                 raise FmError('Unable to proceed, some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
 
@@ -184,6 +187,9 @@ class FmSysUpdater:
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-package.py"),
                          pkgName,
                          Util.boolToStr01(bTest))
+
+        # FIXME: will python version be auto raised?
+        assert PkgWarehouse().getCurrentPythonVersion() == pythonVer
 
     def stablize(self):
         machine = strict_hwcfg.probe()
@@ -392,7 +398,8 @@ class FmSysUpdater:
             # /etc/portage/package.use/90-python-targets
             # /etc/portage/package.use/91-ruby-targets
             pkgwh.refreshHardwareUseFlags(machine)
-            pkgwh.refreshTargetUseFlags()
+            pkgwh.refreshPythonTargetUseFlags()
+            pkgwh.refreshRubyTargetUseFlags()
 
         # /etc/portage/package.env and /etc/portage/env directory
         if True:

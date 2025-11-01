@@ -1254,10 +1254,12 @@ class FmSysChecker:
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
             pkgwh.refreshHardwareUseFlags(machine)
-            pkgwh.refreshTargetUseFlags()
+            pkgwh.refreshPythonTargetUseFlags()
+            pkgwh.refreshRubyTargetUseFlags()
         else:
             pkgwh.checkHardwareUseFlags(machine)
-            pkgwh.checkTargetUseFlags()
+            pkgwh.checkPythonTargetUseFlags()
+            pkgwh.checkRubyTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas
         # FIXME: support syncupd
