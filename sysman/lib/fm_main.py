@@ -13,6 +13,7 @@ import strict_hwcfg
 import strict_portage
 from datetime import datetime
 from fm_util import Util
+from fm_param import FmError
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_swap import SwapManager
@@ -352,8 +353,11 @@ class FmMain:
         assert False
 
     def doUpdate(self, bUseCache):
-        self.param.sysUpdater.update(not bUseCache)
-        return 0
+        try:
+            self.param.sysUpdater.update(not bUseCache)
+            return 0
+        except FmError as e:
+            return self._die(e.message)
 
     def doClean(self, bPretend):
         self.param.sysCleaner.clean(bPretend)
@@ -520,8 +524,11 @@ class FmMain:
         return 0
 
     def installPackage(self, pkgName, bTest, bIgnoreMask):
-        self.param.sysUpdater.installPackage(pkgName, bTest)
-        return 0
+        try:
+            self.param.sysUpdater.installPackage(pkgName, bTest)
+            return 0
+        except FmError as e:
+            self._die(str(e))
 
     def uninstallPackage(self, packageName):
         self.param.sysChecker.init(False, False)
