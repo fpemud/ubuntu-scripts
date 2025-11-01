@@ -130,6 +130,12 @@ class PkgWarehouse:
                                             self.__pythonCheckMainPackageOfTargetUseFlag,
                                             self.__pythonGetSingleTargetUseFlag)
 
+    def getCurrentRubyVersion(self):
+        assert False
+
+    def checkRubyVersionMatching(self):
+        assert False
+
     def checkRubyTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
