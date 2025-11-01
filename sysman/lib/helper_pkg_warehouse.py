@@ -143,7 +143,8 @@ class PkgWarehouse:
         assert False
 
     def checkRubyVersionMatching(self):
-        assert False
+        # FIXME
+        return (None, [])
 
     def checkRubyTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
