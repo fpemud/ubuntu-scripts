@@ -97,10 +97,10 @@ class PkgWarehouse:
         errMsgList = self.__pythonCheckVersionMatching(ver)
         return (ver, errMsgList)
 
-    def checkPythonNewestVersion(self, bAutoFix, errorCallback):
+    def checkPythonNewestVersion(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "list")
         if rc != 0:
-            return
+            return None
 
         # get all versions
         verList = []
@@ -113,17 +113,12 @@ class PkgWarehouse:
         # get current version
         curVer = subprocess.check_output(["eselect", "python", "show"], text=True).rstrip("\n")
 
-        # check 
+        # check if there is a newer version with matches USE flags of all installed packages
         for ver in verList:
             if ver == curVer:
-                return
+                return None
             if len(self.__pythonCheckVersionMatching(ver)) == 0:
-                if bAutoFix:
-                    assert os.path.exists("/etc/python-exec/python-exec.conf")
-                    pathlib.Path("/etc/python-exec/python-exec.conf").write_text(ver + "\n")
-                else:
-                    errorCallback("Python version %s should be used." % (ver))
-                return
+                return ver
 
         # current version must be in version list
         assert False
