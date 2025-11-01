@@ -91,13 +91,13 @@ class PkgWarehouse:
         for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
             pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
             enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
-            useList = Util.portageGetPkgAllUseFlags(pkgName)
-            if "python" not in useList or "python" in enabledUseList:
-                if any(x.startswith(targetsUsePrefix) for x in useList):
-                    if targetsUseFlag not in useList:
+            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
+            if "python" in enabledUseList or "python" not in allUseList:
+                if any(x.startswith(targetsUsePrefix) for x in allUseList):
+                    if targetsUseFlag not in allUseList:
                         errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
-                if any(x.startswith(singleTargetUsePrefix) for x in useList):
-                    if singleTargetUseFlag not in useList:
+                if any(x.startswith(singleTargetUsePrefix) for x in allUseList):
+                    if singleTargetUseFlag not in allUseList:
                         errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
 
         return errMsgList
