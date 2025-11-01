@@ -56,7 +56,7 @@ class FmSysUpdater:
 
             errMsgList = PkgWarehouse().checkPythonTargetUseFlagVersionMatching()
             if len(errMsgList) > 0:
-                raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
+                raise FmError('Unable to proceed, some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
 
             # update some files in /etc/portage directory
             self._updateSomeFiles(machine)
@@ -160,6 +160,10 @@ class FmSysUpdater:
             DynCfgModifier.update()
 
             machine = strict_hwcfg.probe()
+
+            errMsgList = PkgWarehouse().checkPythonTargetUseFlagVersionMatching()
+            if len(errMsgList) > 0:
+                raise FmError('Unable to proceed, some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
 
             # update some files in /etc/portage directory
             self._updateSomeFiles(machine)
