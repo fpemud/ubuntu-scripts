@@ -94,25 +94,39 @@ class PkgWarehouse:
         if rc != 0:
             return (None, [])
 
-        targetsUsePrefix = "python_targets_"
-        singleTargetUsePrefix = "python_single_target_"
-        targetsUseFlag = targetsUsePrefix + ver.replace(".", "_")
-        singleTargetUseFlag = singleTargetUsePrefix + ver.replace(".", "_")
-
-        errMsgList = []
-        for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
-            pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
-            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
-            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
-            if "python" in enabledUseList or "python" not in allUseList:
-                if any(x.startswith(targetsUsePrefix) for x in allUseList):
-                    if targetsUseFlag not in allUseList:
-                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
-                if any(x.startswith(singleTargetUsePrefix) for x in allUseList):
-                    if singleTargetUseFlag not in allUseList:
-                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
-
+        errMsgList = self.__pythonCheckVersionMatching(ver)
         return (ver, errMsgList)
+
+    def checkPythonNewestVersion(self, bAutoFix, errorCallback):
+        rc, out = Util.cmdCallWithRetCode("eselect", "python", "list")
+        if rc != 0:
+            return
+
+        # get all versions
+        verList = []
+        for line in out.split("\n"):
+            m = re.search(r"\s+python[0-9]+\.[0-9]+", line)
+            if m is not None:
+                verList.append(m.group(1))
+        verList.sort(reverse=True)
+
+        # get current version
+        curVer = subprocess.check_output(["eselect", "python", "show"], text=True).rstrip("\n")
+
+        # check 
+        for ver in verList:
+            if ver == curVer:
+                return
+            if len(self.__pythonCheckVersionMatching(ver)) == 0:
+                if bAutoFix:
+                    assert os.path.exists("/etc/python-exec/python-exec.conf")
+                    pathlib.Path("/etc/python-exec/python-exec.conf").write_text(ver + "\n")
+                else:
+                    errorCallback("Python version %s should be used." % (ver))
+                return
+
+        # current version must be in version list
+        assert False
 
     def checkPythonTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
@@ -492,6 +506,27 @@ class PkgWarehouse:
                     continue
                 ret.append(prefix + "_" + m.group(1))
         return ret
+
+    def __pythonCheckVersionMatching(self, ver):
+        targetsUsePrefix = "python_targets_"
+        singleTargetUsePrefix = "python_single_target_"
+        targetsUseFlag = targetsUsePrefix + ver.replace(".", "_")
+        singleTargetUseFlag = singleTargetUsePrefix + ver.replace(".", "_")
+
+        errMsgList = []
+        for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
+            pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
+            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
+            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
+            if "python" in enabledUseList or "python" not in allUseList:
+                if any(x.startswith(targetsUsePrefix) for x in allUseList):
+                    if targetsUseFlag not in allUseList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
+                if any(x.startswith(singleTargetUsePrefix) for x in allUseList):
+                    if singleTargetUseFlag not in allUseList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
+
+        return errMsgList
 
     def __pythonGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
