@@ -77,6 +77,31 @@ class PkgWarehouse:
         ret = glob.glob(os.path.join(FmConst.portageCfgSetsDir, "maint-*"))
         return ["@" + os.path.basename(x) for x in ret]
 
+    def checkPythonTargetUseFlagVersionMatching(self):
+        rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
+        if rc != 0:
+            return []
+
+        targetsUsePrefix = "python_targets_"
+        singleTargetUsePrefix = "python_single_target_"
+        targetsUseFlag = targetsUsePrefix + out.replace(".", "_")
+        singleTargetUseFlag = singleTargetUsePrefix + out.replace(".", "_")
+
+        errMsgList = []
+        for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
+            pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
+            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
+            useList = Util.portageGetPkgAllUseFlags(pkgName)
+            if "python" not in useList or "python" in enabledUseList:
+                if any(x.startswith(targetsUsePrefix) for x in useList):
+                    if targetsUseFlag not in useList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
+                if any(x.startswith(singleTargetUsePrefix) for x in useList):
+                    if singleTargetUseFlag not in useList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
+
+        return errMsgList
+
     def checkHardwareUseFlags(self, machine):
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
 

@@ -12,9 +12,11 @@ import strict_hwcfg
 import strict_portage
 from fm_util import Util
 from fm_param import FmConst
+from fm_param import FmError
 from helper_bbki import BbkiWrapper
 from helper_bbki import BbkiCfgFileUtil
 from helper_dyncfg import DynCfgModifier
+from helper_pkg_warehouse import PkgWarehouse
 from helper_remote import RemoteOrLocalBuild
 from stage4_gentoo import FpemudOs
 
@@ -52,8 +54,12 @@ class FmSysUpdater:
             if bootEntrySpec is None:
                 bootEntrySpec = self._getBbkiSpec(machine)
 
+            errMsgList = PkgWarehouse().checkPythonTargetUseFlagVersionMatching()
+            if len(errMsgList) > 0:
+                raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
+
             # update some files in /etc/portage directory
-            self._updateSomeFiles()
+            self._updateSomeFiles(machine)
 
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
@@ -153,8 +159,10 @@ class FmSysUpdater:
 
             DynCfgModifier.update()
 
+            machine = strict_hwcfg.probe()
+
             # update some files in /etc/portage directory
-            self._updateSomeFiles()
+            self._updateSomeFiles(machine)
 
             print("")
 
@@ -339,9 +347,10 @@ class FmSysUpdater:
             "initramfs_params": {},
         })
 
-    def _updateSomeFiles(self):
+    def _updateSomeFiles(self, machine):
         portageConfigDir = strict_portage.cfg.PortageConfigDir()
         fpemudOs = FpemudOs()
+        pkgwh = PkgWarehouse()
 
         ts = gstage4.TargetSettings()
         fpemudOs.update_target_settings(ts)
@@ -372,6 +381,14 @@ class FmSysUpdater:
             packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
             c = packageUse.create_checker(auto_fix=True, error_callback=__errCb)
             fpemudOs.checkPortageConfigDirByTargetSettings(packageUse, c, ts, True, __errCb)
+
+            # /etc/portage/package.use/30-hardware
+            pkgwh.refreshHardwareUseFlags(machine)
+
+            # /etc/portage/package.use/90-python-targets
+            # /etc/portage/package.use/91-ruby-targets
+            pkgwh.refreshHardwareUseFlags(machine)
+            pkgwh.refreshTargetUseFlags()
 
         # /etc/portage/package.env and /etc/portage/env directory
         if True:

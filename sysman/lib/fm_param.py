@@ -90,3 +90,7 @@ class FmParam:
         self.sysChecker = None
         self.sysUpdater = None
         self.sysCleaner = None
+
+
+class FmError(Exception):
+    pass

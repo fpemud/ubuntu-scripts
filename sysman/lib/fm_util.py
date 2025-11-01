@@ -1317,8 +1317,15 @@ class Util:
     def portagePkgNameVerToPkgName(pkgNameVer):
         parts = pkgNameVer.split('-')
         while len(parts) > 1:
-            if re.search(r'r?[0-9\.]', parts[-1]):
-                parts = parts[:-1]
+            # FIXME: should call portage to do this
+            bMatch = False
+            if not bMatch and re.fullmatch(r"^r?[0-9\.]+([A-Za-z_]+)?", parts[-1]):
+                bMatch = True
+            if not bMatch and re.fullmatch(r"^[0-9\.]+(_pre|_p|_alpha|_beta|_rc)[0-9]+", parts[-1]):
+                bMatch = True
+            if not bMatch:
+                break
+            parts = parts[:-1]
         return "-".join(parts)
 
     @staticmethod
