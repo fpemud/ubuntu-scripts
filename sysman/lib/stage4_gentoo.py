@@ -123,6 +123,9 @@ class FpemudOs:
         self.ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
             "runuser",
         ])
+        self.ftTailorPythonExec = gstage4.target_features.TailorPythonExec(add_items=[
+            "check",
+        ])
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",
@@ -252,6 +255,7 @@ class FpemudOs:
         self.ftTailorBaselayout.update_target_settings(ts)
         self.ftTailorUtilLinux.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(ts)
+        self.ftTailorPythonExec.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftTailorPam.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(ts)
