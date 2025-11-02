@@ -143,8 +143,8 @@ class FmSysUpdater:
                     self.infoPrinter.printInfo(">> Trying to auto-select newest versions...")
                     ctx.exec(os.path.join(FmConst.libexecDir, "op-update-versions.py"),
                              str(self.infoPrinter.getIndent()),
-                             pythonVer,
-                             rubyVer)
+                             pythonVer if pythonVer is not None else "",
+                             rubyVer if rubyVer is not None else "")
 
                 # re-emerge all "-9999" packages
                 self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
