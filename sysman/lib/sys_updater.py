@@ -57,11 +57,17 @@ class FmSysUpdater:
             # check python & ruby version
             pkgwh = PkgWarehouse()
             pythonVer = pkgwh.pythonGetCurrentVersion()
-            if pythonVer is not None and len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
-                raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
+            newestPythonVer = None
+            if pythonVer is not None:
+                if len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
+                    raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
+                newestPythonVer = pkgwh.pythonGetValidNewestVersion(pythonVer)
             rubyVer = pkgwh.rubyGetCurrentVersion()
-            if rubyVer is not None and len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
-                raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
+            newestRubyVer = None
+            if rubyVer is not None:
+                if len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
+                    raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
+                newestRubyVer = pkgwh.rubyGetValidNewestVersion(rubyVer)
 
             # update some files in /etc/portage directory
             self._updateSomeFiles(machine)
@@ -140,11 +146,13 @@ class FmSysUpdater:
 
                 # update versions if neccessary
                 if pythonVer is not None:
-                    self.infoPrinter.printInfo(">> Trying to auto-select newest versions...")
+                    self.infoPrinter.printInfo(">> Selecting newest versions...")
                     ctx.exec(os.path.join(FmConst.libexecDir, "op-update-versions.py"),
                              str(self.infoPrinter.getIndent()),
                              pythonVer if pythonVer is not None else "",
-                             rubyVer if rubyVer is not None else "")
+                             newestPythonVer if newestPythonVer is not None else "",
+                             rubyVer if rubyVer is not None else "",
+                             newestRubyVer if newestRubyVer is not None else "")
 
                 # re-emerge all "-9999" packages
                 self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
