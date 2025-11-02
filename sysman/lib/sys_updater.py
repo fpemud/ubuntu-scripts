@@ -138,12 +138,17 @@ class FmSysUpdater:
                 self.infoPrinter.printInfo(">> Updating @world...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-world.py"))
 
+                # update versions if neccessary
+                if pythonVer is not None:
+                    self.infoPrinter.printInfo(">> Trying to auto-select newest versions...")
+                    ctx.exec(os.path.join(FmConst.libexecDir, "op-update-versions.py"),
+                             str(self.infoPrinter.getIndent()),
+                             pythonVer,
+                             rubyVer)
+
                 # re-emerge all "-9999" packages
                 self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-9999.py"))
-
-        # FIXME: will python version be auto raised?
-        assert PkgWarehouse().pythonGetCurrentVersion() == pythonVer
 
         # FIXME
         # with self.infoPrinter.printInfoAndIndent(">> Updating elements..."):
@@ -198,8 +203,9 @@ class FmSysUpdater:
                          pkgName,
                          Util.boolToStr01(bTest))
 
-        # FIXME: will python version be auto raised?
-        assert PkgWarehouse().pythonGetCurrentVersion() == pythonVer
+        # FIXME: will version be auto raised?
+        assert pythonVer is None or PkgWarehouse().pythonGetCurrentVersion() == pythonVer
+        assert rubyVer is None or PkgWarehouse().rubyGetCurrentVersion() == rubyVer
 
     def stablize(self):
         machine = strict_hwcfg.probe()
@@ -409,7 +415,7 @@ class FmSysUpdater:
             # /etc/portage/package.use/91-ruby-targets
             pkgwh.refreshHardwareUseFlags(machine)
             pkgwh.pythonRefreshTargetUseFlags()
-            pkgwh.refreshRubyTargetUseFlags()
+            pkgwh.rubyRefreshTargetUseFlags()
 
         # /etc/portage/package.env and /etc/portage/env directory
         if True:

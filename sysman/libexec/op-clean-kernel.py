@@ -4,7 +4,6 @@
 import os
 import sys
 import mrget
-
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_bbki import BbkiWrapper
 

@@ -95,7 +95,7 @@ for oname, data in pkgwh.getPreEnablePackages().items():
 
 # refresh package related stuff
 pkgwh.pythonRefreshTargetUseFlags()
-pkgwh.refreshRubyTargetUseFlags()
+pkgwh.rubyRefreshTargetUseFlags()
 
 # eliminate "Performing Global Updates"
 pkgwh.touchPortageTree()

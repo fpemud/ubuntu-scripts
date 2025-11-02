@@ -8,7 +8,6 @@ import bbki
 import bbki.util
 import mrget
 import strict_hwcfg
-
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
 from fm_util import InfoPrinter

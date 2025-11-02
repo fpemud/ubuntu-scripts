@@ -104,17 +104,37 @@ class PkgWarehouse:
         for ver in verList:
             if ver == curVer:
                 return ver
-            if len(self.__pythonCheckVersionMatching(ver)) == 0:
+            if len(self.pythonCheckVersionMatching(ver)) == 0:
                 return ver
 
         # current version must be in version list
         assert False
 
     def pythonCheckVersionMatching(self, ver):
-        return self.__pythonCheckVersionMatching(ver)
+        targetsUsePrefix = "python_targets_"
+        singleTargetUsePrefix = "python_single_target_"
+        targetsUseFlag = targetsUsePrefix + ver.replace(".", "_")
+        singleTargetUseFlag = singleTargetUsePrefix + ver.replace(".", "_")
 
-    def pythonUpdateToNewestVersion(self):
-        pass
+        errMsgList = []
+        for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
+            pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
+            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
+            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
+            if "python" in enabledUseList or "python" not in allUseList:
+                if any(x.startswith(targetsUsePrefix) for x in allUseList):
+                    if targetsUseFlag not in allUseList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
+                if any(x.startswith(singleTargetUsePrefix) for x in allUseList):
+                    if singleTargetUseFlag not in allUseList:
+                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
+
+        return errMsgList
+
+    def pythonUpdateToVersion(self, ver):
+        fullfn = "/etc/python-exec/python-exec.conf"
+        assert os.path.exists(fullfn)
+        pathlib.Path(fullfn).write_text(ver + "\n")
 
     def pythonCheckTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
@@ -136,14 +156,17 @@ class PkgWarehouse:
         # FIXME
         return None
 
+    def rubyGetValidNewestVersion(self, curVer):
+        return curVer
+
     def rubyCheckVersionMatching(self, ver):
         # FIXME
         return (None, [])
 
-    def rubyUpdateToNewestVersion(self):
+    def rubyUpdateToVersion(self, ver):
         assert False
 
-    def checkRubyTargetUseFlags(self):
+    def rubyCheckTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
@@ -151,7 +174,7 @@ class PkgWarehouse:
                                      self.__rubyCheckMainPackageOfTargetUseFlag,
                                      None)
 
-    def refreshRubyTargetUseFlags(self):
+    def rubyRefreshTargetUseFlags(self):
         return self._operateTargetsUseFlags(False,
                                             "91", "ruby",
                                             self.__rubyGetDefaultTargetsUseFlag,
@@ -499,27 +522,6 @@ class PkgWarehouse:
                     continue
                 ret.append(prefix + "_" + m.group(1))
         return ret
-
-    def __pythonCheckVersionMatching(self, ver):
-        targetsUsePrefix = "python_targets_"
-        singleTargetUsePrefix = "python_single_target_"
-        targetsUseFlag = targetsUsePrefix + ver.replace(".", "_")
-        singleTargetUseFlag = singleTargetUsePrefix + ver.replace(".", "_")
-
-        errMsgList = []
-        for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
-            pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
-            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
-            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
-            if "python" in enabledUseList or "python" not in allUseList:
-                if any(x.startswith(targetsUsePrefix) for x in allUseList):
-                    if targetsUseFlag not in allUseList:
-                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, targetsUseFlag))
-                if any(x.startswith(singleTargetUsePrefix) for x in allUseList):
-                    if singleTargetUseFlag not in allUseList:
-                        errMsgList.append("Package \"%s\" has no USE flag \"%s\"." % (pkgName, singleTargetUseFlag))
-
-        return errMsgList
 
     def __pythonGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")

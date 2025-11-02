@@ -5,7 +5,6 @@ import os
 import sys
 import pwd
 sys.path.append('/usr/lib64/fpemud-os-sysman')
-
 from fm_param import FmConst
 
 
