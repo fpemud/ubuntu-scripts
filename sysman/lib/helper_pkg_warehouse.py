@@ -83,24 +83,14 @@ class PkgWarehouse:
     def refreshHardwareUseFlags(self, machine):
         return self._operateHardwareUseFlags(False, "30", "hardware", machine)
 
-    def getCurrentPythonVersion(self):
+    def pythonGetCurrentVersion(self):
         rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc != 0:
             return None
         return ver
 
-    def checkPythonVersionMatching(self):
-        rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
-        if rc != 0:
-            return (None, [])
-
-        errMsgList = self.__pythonCheckVersionMatching(ver)
-        return (ver, errMsgList)
-
-    def checkPythonNewestVersion(self):
-        rc, out = Util.cmdCallWithRetCode("eselect", "python", "list")
-        if rc != 0:
-            return None
+    def pythonGetValidNewestVersion(self, curVer):
+        out = subprocess.check_output(["eselect", "python", "list"])
 
         # get all versions
         verList = []
@@ -110,20 +100,23 @@ class PkgWarehouse:
                 verList.append(m.group(1))
         verList.sort(reverse=True)
 
-        # get current version
-        curVer = subprocess.check_output(["eselect", "python", "show"], text=True).rstrip("\n")
-
         # check if there is a newer version with matches USE flags of all installed packages
         for ver in verList:
             if ver == curVer:
-                return None
+                return ver
             if len(self.__pythonCheckVersionMatching(ver)) == 0:
                 return ver
 
         # current version must be in version list
         assert False
 
-    def checkPythonTargetUseFlags(self):
+    def pythonCheckVersionMatching(self, ver):
+        return self.__pythonCheckVersionMatching(ver)
+
+    def pythonUpdateToNewestVersion(self):
+        pass
+
+    def pythonCheckTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
                                      "90", "python",
                                      self.__pythonGetDefaultTargetsUseFlag,
@@ -131,7 +124,7 @@ class PkgWarehouse:
                                      self.__pythonCheckMainPackageOfTargetUseFlag,
                                      self.__pythonGetSingleTargetUseFlag)
 
-    def refreshPythonTargetUseFlags(self):
+    def pythonRefreshTargetUseFlags(self):
         return self._operateTargetsUseFlags(False,
                                             "90", "python",
                                             self.__pythonGetDefaultTargetsUseFlag,
@@ -139,12 +132,16 @@ class PkgWarehouse:
                                             self.__pythonCheckMainPackageOfTargetUseFlag,
                                             self.__pythonGetSingleTargetUseFlag)
 
-    def getCurrentRubyVersion(self):
-        assert False
+    def rubyGetCurrentVersion(self):
+        # FIXME
+        return None
 
-    def checkRubyVersionMatching(self):
+    def rubyCheckVersionMatching(self, ver):
         # FIXME
         return (None, [])
+
+    def rubyUpdateToNewestVersion(self):
+        assert False
 
     def checkRubyTargetUseFlags(self):
         self._operateTargetsUseFlags(True,

@@ -54,14 +54,13 @@ class FmSysUpdater:
             if bootEntrySpec is None:
                 bootEntrySpec = self._getBbkiSpec(machine)
 
-            # check python version
-            pythonVer, errMsgList = PkgWarehouse().checkPythonVersionMatching()
-            if len(errMsgList) > 0:
+            # check python & ruby version
+            pkgwh = PkgWarehouse()
+            pythonVer = pkgwh.pythonGetCurrentVersion()
+            if pythonVer is not None and len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
                 raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
-
-            # check ruby version
-            rubyVer, errMsgList = PkgWarehouse().checkRubyVersionMatching()
-            if len(errMsgList) > 0:
+            rubyVer = pkgwh.rubyGetCurrentVersion()
+            if rubyVer is not None and len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
                 raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
 
             # update some files in /etc/portage directory
@@ -144,8 +143,7 @@ class FmSysUpdater:
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-9999.py"))
 
         # FIXME: will python version be auto raised?
-        assert PkgWarehouse().getCurrentPythonVersion() == pythonVer
-
+        assert PkgWarehouse().pythonGetCurrentVersion() == pythonVer
 
         # FIXME
         # with self.infoPrinter.printInfoAndIndent(">> Updating elements..."):
@@ -171,14 +169,13 @@ class FmSysUpdater:
 
             machine = strict_hwcfg.probe()
 
-            # check python version
-            pythonVer, errMsgList = PkgWarehouse().checkPythonVersionMatching()
-            if len(errMsgList) > 0:
+            # check python & ruby version
+            pkgwh = PkgWarehouse()
+            pythonVer = pkgwh.pythonGetCurrentVersion()
+            if pythonVer is not None and len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
                 raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
-
-            # check ruby version
-            rubyVer, errMsgList = PkgWarehouse().checkRubyVersionMatching()
-            if len(errMsgList) > 0:
+            rubyVer = pkgwh.rubyGetCurrentVersion()
+            if rubyVer is not None and len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
                 raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
 
             # update some files in /etc/portage directory
@@ -202,7 +199,7 @@ class FmSysUpdater:
                          Util.boolToStr01(bTest))
 
         # FIXME: will python version be auto raised?
-        assert PkgWarehouse().getCurrentPythonVersion() == pythonVer
+        assert PkgWarehouse().pythonGetCurrentVersion() == pythonVer
 
     def stablize(self):
         machine = strict_hwcfg.probe()
@@ -411,7 +408,7 @@ class FmSysUpdater:
             # /etc/portage/package.use/90-python-targets
             # /etc/portage/package.use/91-ruby-targets
             pkgwh.refreshHardwareUseFlags(machine)
-            pkgwh.refreshPythonTargetUseFlags()
+            pkgwh.pythonRefreshTargetUseFlags()
             pkgwh.refreshRubyTargetUseFlags()
 
         # /etc/portage/package.env and /etc/portage/env directory

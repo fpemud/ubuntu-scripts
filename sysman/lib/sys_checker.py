@@ -1254,11 +1254,11 @@ class FmSysChecker:
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
             pkgwh.refreshHardwareUseFlags(machine)
-            pkgwh.refreshPythonTargetUseFlags()
+            pkgwh.pythonRefreshTargetUseFlags()
             pkgwh.refreshRubyTargetUseFlags()
         else:
             pkgwh.checkHardwareUseFlags(machine)
-            pkgwh.checkPythonTargetUseFlags()
+            pkgwh.pythonCheckTargetUseFlags()
             pkgwh.checkRubyTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas

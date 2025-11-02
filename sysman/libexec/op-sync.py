@@ -94,7 +94,7 @@ for oname, data in pkgwh.getPreEnablePackages().items():
         print("")
 
 # refresh package related stuff
-pkgwh.refreshPythonTargetUseFlags()
+pkgwh.pythonRefreshTargetUseFlags()
 pkgwh.refreshRubyTargetUseFlags()
 
 # eliminate "Performing Global Updates"
