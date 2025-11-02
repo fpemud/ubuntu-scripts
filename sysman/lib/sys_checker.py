@@ -1255,29 +1255,47 @@ class FmSysChecker:
         else:
             pkgwh.checkHardwareUseFlags(machine)
 
-        # /etc/portage/package.use/90-python-targets
+        # python version selection and USE flags
         ver = pkgwh.pythonGetCurrentVersion()
         if ver is not None:
+            # does USE flags match the current python version?
             errMsgList = pkgwh.pythonCheckVersionMatching(ver)
             for errMsg in errMsgList:
                 # no way to auto fix
                 self.infoPrinter.printError(errMsg)
+
+            # does the valid newest version has been selected?
             newestVer = pkgwh.pythonGetValidNewestVersion(ver)
             if newestVer != ver:
                 # should not auto fix
                 self.infoPrinter.printError("Python version (%s) is not the latest one (%s)." % (ver, newestVer))
 
-        # /etc/portage/package.use/91-ruby-targets
+            # /etc/portage/package.use/90-python-targets
+            if self.bAutoFix:
+                pkgwh.pythonRefreshTargetUseFlags()
+            else:
+                pkgwh.pythonCheckTargetUseFlags()
+
+        # ruby version selection and USE flags
         ver = pkgwh.rubyGetCurrentVersion()
         if ver is not None:
+            # does USE flags match the current ruby version?
             errMsgList = pkgwh.rubyCheckVersionMatching(ver)
             for errMsg in errMsgList:
                 # no way to auto fix
                 self.infoPrinter.printError(errMsg)
+
+            # does the valid newest version has been selected?
             newestVer = pkgwh.rubyGetValidNewestVersion(ver)
             if newestVer != ver:
                 # should not auto fix
                 self.infoPrinter.printError("Ruby version (%s) is not the latest one (%s)." % (ver, newestVer))
+            
+            # /etc/portage/package.use/91-ruby-targets
+            if self.bAutoFix:
+                pkgwh.rubyRefreshTargetUseFlags()
+            else:
+                pkgwh.rubyCheckTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas
         # FIXME: support syncupd
