@@ -90,7 +90,7 @@ class PkgWarehouse:
         return ver
 
     def pythonGetValidNewestVersion(self, curVer):
-        out = subprocess.check_output(["eselect", "python", "list"])
+        out = subprocess.check_output(["eselect", "python", "list"], text=True)
 
         # get all versions
         verList = []
