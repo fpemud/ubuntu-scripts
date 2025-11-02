@@ -87,6 +87,7 @@ class PkgWarehouse:
         rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc != 0:
             return None
+        assert re.fullmatch(r"python[0-9]+\.[0-9]+", ver)
         return ver
 
     def pythonGetValidNewestVersion(self, curVer):
@@ -95,7 +96,7 @@ class PkgWarehouse:
         # get all versions
         verList = []
         for line in out.split("\n"):
-            m = re.search(r"\s+python[0-9]+\.[0-9]+", line)
+            m = re.search(r"\s+(python[0-9]+\.[0-9]+)", line)
             if m is not None:
                 verList.append(m.group(1))
         verList.sort(reverse=True)
