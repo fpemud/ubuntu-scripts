@@ -1250,16 +1250,34 @@ class FmSysChecker:
         pkgwh = PkgWarehouse()
 
         # /etc/portage/package.use/30-hardware
-        # /etc/portage/package.use/90-python-targets
-        # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
             pkgwh.refreshHardwareUseFlags(machine)
-            pkgwh.pythonRefreshTargetUseFlags()
-            pkgwh.rubyRefreshTargetUseFlags()
         else:
             pkgwh.checkHardwareUseFlags(machine)
-            pkgwh.pythonCheckTargetUseFlags()
-            pkgwh.rubyCheckTargetUseFlags()
+
+        # /etc/portage/package.use/90-python-targets
+        ver = pkgwh.pythonGetCurrentVersion()
+        if ver is not None:
+            errMsgList = pkgwh.pythonCheckVersionMatching(ver)
+            for errMsg in errMsgList:
+                # no way to auto fix
+                self.infoPrinter.printError(errMsg)
+            newestVer = pkgwh.pythonGetValidNewestVersion(ver)
+            if newestVer != ver:
+                # should not auto fix
+                self.infoPrinter.printError("Python version (%s) is not the latest one (%s)." % (ver, newestVer))
+
+        # /etc/portage/package.use/91-ruby-targets
+        ver = pkgwh.rubyGetCurrentVersion()
+        if ver is not None:
+            errMsgList = pkgwh.rubyCheckVersionMatching(ver)
+            for errMsg in errMsgList:
+                # no way to auto fix
+                self.infoPrinter.printError(errMsg)
+            newestVer = pkgwh.rubyGetValidNewestVersion(ver)
+            if newestVer != ver:
+                # should not auto fix
+                self.infoPrinter.printError("Ruby version (%s) is not the latest one (%s)." % (ver, newestVer))
 
         # /etc/portage/package.use/97-linguas
         # FIXME: support syncupd
