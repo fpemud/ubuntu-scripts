@@ -1276,6 +1276,20 @@ class FmSysChecker:
             else:
                 pkgwh.pythonCheckTargetUseFlags()
 
+            # /etc/python-exec/python-exec.conf
+            try:
+                fullfn = "/etc/python-exec/python-exec.conf"
+                lineList = pathlib.Path(fullfn).read_text().split("\n")
+                lineList = [x.strip() for x in lineList]
+                lineList = [x for x in lineList if x != "" and not x.startswith("#")]
+                if len(lineList) > 1:
+                    if self.bAutoFix:
+                        pathlib.Path(fullfn).write_text(lineList[0] + "\n")
+                    else:
+                        self.infoPrinter.printError("File \"%s\" contains multiple versions." % (fullfn))
+            except FileNotFoundError:
+                pass
+
         # ruby version selection and USE flags
         ver = pkgwh.rubyGetCurrentVersion()
         if ver is not None:
