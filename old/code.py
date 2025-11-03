@@ -2553,58 +2553,6 @@ class DevHwCfgDb:
 
 
 
-
-class _UtilHwDict:
-
-    @staticmethod
-    def get(hwSpec):
-        if hwSpec is not None:
-            ret = copy.deepcopy(hwSpec)
-        else:
-            ret = dict()
-
-        _UtilHwDict._getCpuInfo(ret)
-        _UtilHwDict._getMemInfo(ret)
-        _UtilHwDict._getSensorInfo(ret)
-        return ret
-
-    @staticmethod
-    def _getCpuInfo(ret):
-        buf = pathlib.Path("/proc/cpuinfo").read_text()
-
-        ret["cpu"] = dict()
-
-        ret["cpu"]["vendor"] = "Unknown"
-        if True:
-            m = re.search(r'vendor_id\s*:\s*(\S+)', buf, re.M)
-            if m is not None:
-                if m.group(1) == "GenuineIntel":
-                    ret["cpu"]["vendor"] = "Intel"
-                if m.group(1) == "AuthenticAMD":
-                    ret["cpu"]["vendor"] = "AMD"
-
-        ret["cpu"]["model"] = "Unknown"
-        if True:
-            m = re.search(r'model name\s*:\s*(.*)', buf, re.M)
-            if m is not None:
-                # intel models
-                if "i7-4600U" in m.group(1):
-                    ret["cpu"]["model"] = "i7-4600U"
-
-                # amd models
-                if "Ryzen Threadripper 1920X" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
-                if "Ryzen Threadripper 2990WX" in m.group(1):
-       cores
-        # FIXME: how to identify which file should be write
-        if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
-
-
-
-
-
-
     @classmethod
     def modify_device(cls, device):
         cls._read()
@@ -2775,25 +2723,6 @@ class _UtilHwDict:
 
     def is_category(self, category):
         assert False
-
-
-class Machine(PluginComponent):
-
-    def get_all_peripherals(self):
-        assert self._ready
-
-        ret = []
-        for c in self._components:
-            if not c.is_peripheral():
-                continue
-            ret.append(c)
-        return ret
-
-    def get_peripherals(self):
-        return [x for x in self.get_all_peripherals() if not x.is_disabled() and not c.is_removed()]
-
-
-
 
 
 
