@@ -289,10 +289,6 @@ class Util:
         pass
 
     @staticmethod
-    def bcacheGetHitRatio(setUuid):
-        return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
-
-    @staticmethod
     def mbrReadBootCode(devPath):
         with open(devPath, "rb") as f:
             return f.read(440)

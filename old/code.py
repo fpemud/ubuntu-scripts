@@ -3066,6 +3066,11 @@ class DumbComponentsFile:
 
 
     @staticmethod
+    def bcacheGetHitRatio(setUuid):
+        return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
+
+
+    @staticmethod
     def ddcGetI2cDevice(drmConnector):
         try:
             out = subprocess.check_output(["ddcutil", "detect"], text=True)
