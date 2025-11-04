@@ -4,9 +4,9 @@
 
 import os
 from fm_util import Util
+from fm_util import SingletonProcess
 from fm_param import FmConst
-from fm_singleton_process import SingletonProcess
-from fm_usr_session import UsrSession
+from usr_session import UsrSession
 
 
 class Main:
