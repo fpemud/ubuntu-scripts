@@ -1304,7 +1304,7 @@ class FmSysChecker:
             if newestVer != ver:
                 # should not auto fix
                 self.infoPrinter.printError("Ruby version (%s) is not the latest one (%s)." % (ver, newestVer))
-            
+
             # /etc/portage/package.use/91-ruby-targets
             if self.bAutoFix:
                 pkgwh.rubyRefreshTargetUseFlags()

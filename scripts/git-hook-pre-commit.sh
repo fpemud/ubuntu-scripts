@@ -4,6 +4,8 @@ ROOTDIR=$(realpath $(dirname $(realpath "$0"))/..)
 FILES=""
 FILES="${FILES} ${ROOTDIR}/sysman/bin/* $(find ${ROOTDIR}/sysman -name '*.py' | tr '\n' ' ')"
 FILES="${FILES} ${ROOTDIR}/usrman/bin/* $(find ${ROOTDIR}/usrman -name '*.py' | tr '\n' ' ')"
+FILES="${FILES} ${ROOTDIR}/my-peripherals/bin/* $(find ${ROOTDIR}/my-peripherals -name '*.py' | tr '\n' ' ')"
+FILES="${FILES} ${ROOTDIR}/my-session/bin/* $(find ${ROOTDIR}/my-session -name '*.py' | tr '\n' ' ')"
 ERRFLAG=0
 
 OUTPUT=`pyflakes ${FILES} 2>&1`

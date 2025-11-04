@@ -132,6 +132,7 @@ if __name__ == '__main__':
         print("Peripheral Name             Status")
         pList = get_peripheral_list(seatName)
         for i in range(0, len(pList)):
+            buf = ""
             buf += pList[i].name
             buf += " " * (28 - len(pList[i].name))
             buf += pList[i].status
