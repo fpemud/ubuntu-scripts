@@ -27,7 +27,7 @@ import setproctitle
 setproctitle.setproctitle("my-session")
 sys.path.append("/usr/lib64/my-session")
 from fm_util import Util
-from fm_main import FmMain
+from fm_main import Main
 
 
 def usage():
@@ -80,5 +80,5 @@ if __name__ == '__main__':
         if access is None or ui is None or business is None:
             Util.die('Error: "--access" and "--ui" and "--business" must be specified together.')
 
-    FmMain().run(access, ui, business)
+    Main().run(access, ui, business)
     sys.exit(0)
