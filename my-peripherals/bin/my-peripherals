@@ -27,7 +27,9 @@ import re
 import sys
 import pyudev
 import pathlib
+import setproctitle
 from gi.repository import Gio
+setproctitle.setproctitle("my-peripherals")
 
 
 class Peripheral:
