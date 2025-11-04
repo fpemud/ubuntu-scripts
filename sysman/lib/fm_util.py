@@ -1398,14 +1398,14 @@ class Util:
 
     @staticmethod
     def portageGetPkgAllUseFlags(pkgAtom):
-        vartree = portage.db[portage.root]["vartree"]
+        vartree = portage.db[portage.root]["portree"]
         cpv_list = vartree.dbapi.match(pkgAtom)
         latest_cpv = cpv_list[0]
         return vartree.dbapi.aux_get(latest_cpv, ["IUSE"])[0].split()
 
     @staticmethod
     def portageGetPkgEnabledUseFlags(pkgAtom):
-        vartree = portage.db[portage.root]["vartree"]
+        vartree = portage.db[portage.root]["porttree"]
         cpv_list = vartree.dbapi.match(pkgAtom)
         latest_cpv = cpv_list[0]
         return vartree.dbapi.aux_get(latest_cpv, ["USE"])[0].split()
