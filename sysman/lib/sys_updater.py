@@ -57,17 +57,9 @@ class FmSysUpdater:
             # check python & ruby version
             pkgwh = PkgWarehouse()
             pythonVer = pkgwh.pythonGetCurrentVersion()
-            newestPythonVer = None
-            if pythonVer is not None:
-                if len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
-                    raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
-                newestPythonVer = pkgwh.pythonGetValidNewestVersion(pythonVer)
+            newestPythonVer = pkgwh.pythonGetValidNewestVersion(pythonVer) if pythonVer is not None else None
             rubyVer = pkgwh.rubyGetCurrentVersion()
-            newestRubyVer = None
-            if rubyVer is not None:
-                if len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
-                    raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
-                newestRubyVer = pkgwh.rubyGetValidNewestVersion(rubyVer)
+            newestRubyVer = pkgwh.rubyGetValidNewestVersion(rubyVer) if rubyVer is not None else None
 
             # update some files in /etc/portage directory
             self._updateSomeFiles(machine)
@@ -185,11 +177,7 @@ class FmSysUpdater:
             # check python & ruby version
             pkgwh = PkgWarehouse()
             pythonVer = pkgwh.pythonGetCurrentVersion()
-            if pythonVer is not None and len(pkgwh.pythonCheckVersionMatching(pythonVer)) > 0:
-                raise FmError('Some packages have incompatible "python_targets_*" or "python_single_target_*" USE flags.')
             rubyVer = pkgwh.rubyGetCurrentVersion()
-            if rubyVer is not None and len(pkgwh.rubyCheckVersionMatching(rubyVer)) > 0:
-                raise FmError('Some packages have incompatible "ruby_targets_*" USE flags.')
 
             # update some files in /etc/portage directory
             self._updateSomeFiles(machine)

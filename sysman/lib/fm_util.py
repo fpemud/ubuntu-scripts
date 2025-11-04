@@ -1397,18 +1397,16 @@ class Util:
         return fileSet
 
     @staticmethod
-    def portageGetPkgAllUseFlags(pkgAtom):
+    def portageGetPkgUseFlags(pkgAtom):
         porttree = portage.db[portage.root]["porttree"]
         cpv_list = porttree.dbapi.xmatch("match-all", pkgAtom)
+        if len(cpv_list) == 0:
+            return None
         latest_cpv = cpv_list[0]
-        return porttree.dbapi.aux_get(latest_cpv, ["IUSE"])[0].split()
-
-    @staticmethod
-    def portageGetPkgEnabledUseFlags(pkgAtom):
-        porttree = portage.db[portage.root]["porttree"]
-        cpv_list = porttree.dbapi.xmatch("match-all", pkgAtom)
-        latest_cpv = cpv_list[0]
-        return porttree.dbapi.aux_get(latest_cpv, ["USE"])[0].split()
+        return (
+            porttree.dbapi.aux_get(latest_cpv, ["USE"])[0].split(),    # enabled USE flag list
+            porttree.dbapi.aux_get(latest_cpv, ["IUSE"])[0].split(),   # all USE flag list
+        )
 
     @staticmethod
     def portageReadRepoThirdPartyMirrors(repoDir):

@@ -236,7 +236,7 @@ class FmMain:
 
             print("Session types:")
             print("    ACCESS    UI     BUSINESS       USABLE")
-            useFlagList = Util.portageGetPkgEnabledUseFlags("app-admin/fpemud-os-gentoo-scripts")
+            useFlagList, _ = Util.portageGetPkgUseFlags("app-admin/fpemud-os-gentoo-scripts")
             for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
                 s = "    "
                 s += access

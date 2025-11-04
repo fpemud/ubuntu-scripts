@@ -120,8 +120,11 @@ class PkgWarehouse:
         errMsgList = []
         for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
             pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
-            enabledUseList = Util.portageGetPkgEnabledUseFlags(pkgName)
-            allUseList = Util.portageGetPkgAllUseFlags(pkgName)
+            ret = Util.portageGetPkgUseFlags(pkgName)
+            if ret is None:
+                errMsgList.append("Package \"%s\" is in abnormal status." % (pkgName))
+                continue
+            enabledUseList, allUseList = ret
             if "python" in enabledUseList or "python" not in allUseList:
                 if any(x.startswith(targetsUsePrefix) for x in allUseList):
                     if targetsUseFlag not in allUseList:
@@ -384,7 +387,10 @@ class PkgWarehouse:
 
             for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
                 pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
-                useList = Util.portageGetPkgAllUseFlags(pkgName)
+                ret = Util.portageGetPkgUseFlags(pkgName)
+                if ret is None:
+                    raise Exception("package \"%s\" is in abnormal status" % (pkgName))
+                useList = ret[1]
                 if any(re.fullmatch("%s_targets_.*", x) for x in useList) and defaultUse not in useList:
                     raise Exception("package \"%s\" has no USE flag \"%s\"" % (pkgName, defaultUse))
 
