@@ -12,7 +12,6 @@ import strict_hwcfg
 import strict_portage
 from fm_util import Util
 from fm_param import FmConst
-from fm_param import FmError
 from helper_bbki import BbkiWrapper
 from helper_bbki import BbkiCfgFileUtil
 from helper_dyncfg import DynCfgModifier

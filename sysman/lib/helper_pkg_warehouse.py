@@ -385,15 +385,6 @@ class PkgWarehouse:
             if not ret:
                 raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse))
 
-            for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
-                pkgName = Util.portagePkgNameVerToPkgName(pkgNameVer)
-                ret = Util.portageGetPkgUseFlags(pkgName)
-                if ret is None:
-                    raise Exception("package \"%s\" is in abnormal status" % (pkgName))
-                useList = ret[1]
-                if any(re.fullmatch("%s_targets_.*", x) for x in useList) and defaultUse not in useList:
-                    raise Exception("package \"%s\" has no USE flag \"%s\"" % (pkgName, defaultUse))
-
             fnContent = ""
             fnContent += "# default version\n"
             if getSingleTargetUseFlag is None:
