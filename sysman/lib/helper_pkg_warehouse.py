@@ -444,14 +444,14 @@ class PkgWarehouse:
 
     def _operateLinguasUseFlags(self, checkOrRefresh, id, name):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
-        portree = portage.db[portage.root]["porttree"]
+        porttree = portage.db[portage.root]["porttree"]
 
         # get all languages
         useSet = set()
         for repoName in self.repoman.getRepositoryList():
             for pkgName in Util.repoGetEbuildDirList(self.repoman.getRepoDir(repoName)):
-                for cpv in portree.dbapi.match(pkgName):
-                    for use in portree.dbapi.aux_get(cpv, ["IUSE"])[0].split():
+                for cpv in porttree.dbapi.match(pkgName):
+                    for use in porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split():
                         if use.startswith("l10n_"):
                             useSet.add(use[len("l10n_"):])
                         elif use.startswith("+l10n_"):
