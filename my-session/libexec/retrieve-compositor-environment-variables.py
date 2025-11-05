@@ -23,7 +23,7 @@ if __name__ == "__main__":
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     while True:
         try:
-            sock.connect("/run/user/%d/usrman/session-%s/retrieve-compositor-environment-variable.socket" % (os.getuid(), sessionId))
+            sock.connect("/run/user/%d/session-%s/retrieve-compositor-environment-variable.socket" % (os.getuid(), sessionId))
             sock.send(json.dumps(data).encode("utf-8"))
             break
         except FileNotFoundError:

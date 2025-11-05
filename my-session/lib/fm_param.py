@@ -18,7 +18,7 @@ class FmConst:
 
     @staticmethod
     def getRunDir(sessionId):
-        return os.path.join("/run", "user", str(os.getuid()), "usrman", "session-%s" % (sessionId))
+        return os.path.join("/run", "user", str(os.getuid()), "session-%s" % (sessionId))
 
     @classmethod
     def getSingletonLockFile(cls, sessionId):

@@ -25,7 +25,7 @@ class Main:
                 UsrSession(sessionId, access, ui, business).run()
                 return 0
         except SingletonProcess.AlreadyExistException:
-            print("Another usrman session manager is running.")
+            print("Another session is running.")
             return 1
         finally:
             Util.forceDelete(FmConst.getTmpDirOnHdd(sessionId))
