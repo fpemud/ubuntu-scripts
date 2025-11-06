@@ -20,18 +20,6 @@ class FmConst:
     def getRunDir(sessionId):
         return os.path.join("/run", "user", str(os.getuid()), "usrman", "session-%s" % (sessionId))
 
-    @classmethod
-    def getSingletonLockFile(cls, sessionId):
-        return os.path.join(cls.getRunDir(sessionId), "lock")
-
-    @classmethod
-    def getRetrieveCompositorEnvironmentVariablesSocketFile(cls, sessionId):
-        return os.path.join(cls.getRunDir(sessionId), "retrieve-compositor-environment-variable.socket")
-
-    @classmethod
-    def getControlSocketFile(cls, sessionId):
-        return os.path.join(cls.getRunDir(sessionId), "control.socket")
-
     @staticmethod
     def getTmpDir(sessionId):
         return os.path.join("/tmp", "usrman-%d" % (os.getuid()), "session-%s" % (sessionId))
