@@ -53,47 +53,11 @@ if True:
                     continue
                 break
             break
-        if sys.argv[i] == "session":
-            args.op = "session"
-            args.access = None
-            args.ui = None
-            args.business = None
-            i += 1
-            while i < len(sys.argv):
-                if sys.argv[i] == "--access":
-                    if not (i + 1 < len(sys.argv)):
-                        Util.die('Error: "--access" must be followed by a type name.')
-                    args.access = sys.argv[i + 1]
-                    i += 2
-                    continue
-                if sys.argv[i].startswith("--access="):
-                    args.access = sys.argv[i][len("--access="):]
-                    i += 1
-                    continue
-                if sys.argv[i] == "--ui":
-                    if not (i + 1 < len(sys.argv)):
-                        Util.die('Error: "--ui" must be followed by a type name.')
-                    args.ui = sys.argv[i + 1]
-                    i += 2
-                    continue
-                if sys.argv[i].startswith("--ui="):
-                    args.ui = sys.argv[i][len("--ui="):]
-                    i += 1
-                    continue
-                if sys.argv[i] == "--business":
-                    if not (i + 1 < len(sys.argv)):
-                        Util.die('Error: "--business" must be followed by a type name.')
-                    args.business = sys.argv[i + 1]
-                    i += 2
-                    continue
-                if sys.argv[i].startswith("--business="):
-                    args.business = sys.argv[i][len("--business="):]
-                    i += 1
-                    continue
-                break
-            if args.access is None or args.ui is None or args.business is None:
-                Util.die('Error: "--access" and "--ui" and "--business" must be specified together.')
-            break
+        break
+    if i < len(sys.argv):
+        Util.die("Error: Redundant argument(s) found.")
+    if args.op is None:
+        Util.die("Error: No operation specified.")
 
 
 if args.op == "help":
@@ -131,29 +95,7 @@ elif args.op == "check":
     ret = FmMain().doCheck()
 elif args.op == "clean":
     ret = FmMain().doClean(args.pretend)
-elif args.op == "session":
-    ret = FmMain().doSession(args.access, args.ui, args.business)
 else:
     assert False
 
-if ret != 0:
-    sys.exit(ret)
-
-
-#   usrman select-session
-#      * Select a session
-#      * Re-create virtual machine if needed
-
-#   usrman exit-session [--suspend|--reboot|--poweroff]
-#      * Exit current session
-#      * do specified operation after session exits
-
-
-# Session:
-
-#   usrman sessiond --access=physical --ui=advanced-cli                 --business=shell
-#   usrman sessiond --access=physical --ui=gui                          --business=desktop
-#   usrman sessiond --access=physical --ui=lightbox-microsoft-windows-7 --business=desktop
-#      * Runs a Fpemud OS session
-#      * Auto detect which seat I am on
-#      * ...
+sys.exit(ret)

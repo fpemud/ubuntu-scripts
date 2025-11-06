@@ -77,6 +77,8 @@ if __name__ == '__main__':
                 i += 1
                 continue
             break
+        if i < len(sys.argv):
+            Util.die("Error: Redundant argument(s) found.")
         if access is None or ui is None or business is None:
             Util.die('Error: "--access" and "--ui" and "--business" must be specified together.')
 
