@@ -8,7 +8,7 @@ default_core_pattern='|/bin/false'      # from linux kernel source
 default_core_pipe_limit='0'             # from linux kernel source
 
 core_pattern='|/usr/libexec/coredump-handler.py %P %u %g %s %t %h %e'
-core_pipe_limit='0x7fffffff'
+core_pipe_limit='2147483647'            # 0x7fffffff
 
 if [[ "$1" == "--check" ]]; then
     current_core_pattern=`cat $core_pattern_file`
