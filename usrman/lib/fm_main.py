@@ -33,7 +33,7 @@ class FmMain:
     def doCoreDump(self, bEnable):
         coreDumpEnableFile = os.path.join(FmConst.cfgDir, "enable-coredump")
         if bEnable:
-            Util.ensureAncesterDir(coreDumpEnableFile)
+            os.makedirs(os.path.dirname(coreDumpEnableFile), exist_ok=True)
             Util.touchFile(coreDumpEnableFile)
         else:
             Util.forceDelete(coreDumpEnableFile)
