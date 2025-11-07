@@ -22,8 +22,14 @@ install:
 	find "$(DESTDIR)/$(prefix)/share/fpemud-os-sysman" -type f | xargs chmod 644
 	find "$(DESTDIR)/$(prefix)/share/fpemud-os-sysman" -type d | xargs chmod 755
 
+	install -d -m 0755 "$(DESTDIR)/lib/systemd/system/sysinit.target.wants"
+	cp sysman/systemd/* "$(DESTDIR)/$(prefix)/lib/systemd/system"
+	find "$(DESTDIR)/$(prefix)/lib/systemd/system" -type f | xargs chmod 644
+	ln -sf "../register-coredump.service" "$(DESTDIR)/lib/systemd/system/sysinit.target.wants/register-coredump.service"
+
 	install -d -m 0755 "$(DESTDIR)/lib/udev/rules.d"
 	cp sysman/udev/*.rules "$(DESTDIR)/lib/udev/rules.d"
+	find "$(DESTDIR)/lib/udev/rules.d" -type f | xargs chmod 644
 
 	# usrman
 	install -m 0755 usrman/bin/* "$(DESTDIR)/$(prefix)/bin"
