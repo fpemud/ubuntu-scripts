@@ -25,7 +25,7 @@ install:
 	install -d -m 0755 "$(DESTDIR)/$(prefix)/lib/systemd/system/sysinit.target.wants"
 	cp sysman/systemd/* "$(DESTDIR)/$(prefix)/lib/systemd/system"
 	find "$(DESTDIR)/$(prefix)/lib/systemd/system" -type f | xargs chmod 644
-	ln -sf "../register-coredump.service" "$(DESTDIR)/$(prefix)/lib/systemd/system/sysinit.target.wants/register-coredump.service"
+	ln -sf "../register-coredump-handler.service" "$(DESTDIR)/$(prefix)/lib/systemd/system/sysinit.target.wants/register-coredump-handler.service"
 
 	install -d -m 0755 "$(DESTDIR)/$(prefix)/lib/udev/rules.d"
 	cp sysman/udev/*.rules "$(DESTDIR)/$(prefix)/lib/udev/rules.d"
