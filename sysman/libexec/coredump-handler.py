@@ -28,7 +28,8 @@ def isCoreDumpEnabledForUser(pwEntry):
 
 def saveCoreDumpFile(args, pwEntry):
     cacheDir = os.path.join(pwEntry.pw_dir, FmConst.userUsrmanCacheDir)
-    coreDumpFile = os.path.join(cacheDir, "core.dump")                      # FIXME
+    coreDumpFile = os.path.join(cacheDir, "core.dump")
+    os.makedirs(cacheDir, exist_ok=True)
     with open(coreDumpFile, "wb") as f:
         while True:
             data = sys.stdin.buffer.read(1024)
