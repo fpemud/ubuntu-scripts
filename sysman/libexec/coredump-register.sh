@@ -7,7 +7,7 @@ core_pipe_limit_file='/proc/sys/kernel/core_pipe_limit'
 default_core_pattern='|/bin/false'      # from linux kernel source
 default_core_pipe_limit='0'             # from linux kernel source
 
-core_pattern='|/usr/libexec/coredump-handler.py %P %u %g %s %t %h %e'
+core_pattern='|/usr/libexec/fpemud-os-sysman/coredump-handler.py %P %u %g %s %t %h %e'
 core_pipe_limit='2147483647'            # 0x7fffffff
 
 if [[ "$1" == "--check" ]]; then
