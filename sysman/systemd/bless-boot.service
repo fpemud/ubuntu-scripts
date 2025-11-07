@@ -1,5 +1,3 @@
-# It is a modified version of systemd-bless-boot.service
-
 [Unit]
 Description=Mark the current boot process as good
 After=default.target graphical.target multi-user.target
