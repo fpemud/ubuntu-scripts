@@ -65,10 +65,6 @@ class FmConst:
     myPrivKeyFile = os.path.join(strict_portage.cfg.PortageConfigDir().path, "privkey.pem")
     myKeySize = 2048
 
-    coreDumpHandlerFullfn = os.path.join(libexecDir, "coredump-handler.py")
-    corePattern = "|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn)
-    corePipeLimit = "0x7fffffff"
-
     rcWifiSsid = "FPEMUD_OS_ASSIST_DISK"
 
 

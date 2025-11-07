@@ -1,0 +1,11 @@
+[Unit]
+Description=Register coredump handler
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/fpemud-os-sysman/coredump-register.sh
+ExecStop=/usr/libexec/fpemud-os-sysman/coredump-register.sh --unregister
+
+[Install]
+RequiredBy=sysinit.target

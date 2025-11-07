@@ -436,15 +436,12 @@ class FmSysChecker:
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
     def _checkCoredumpCfg(self):
-        fullfn = "/proc/sys/kernel/core_pattern"
-        if pathlib.Path(fullfn).read_text() != FmConst.corePattern:
+        out = subprocess.check_output(os.path.join(FmConst.libexecDir, "coredump-register.sh"), text=True)
+        if out != "":
             # no auto-fix should be done, need reboot
-            self.infoPrinter.printError("Invalid content in %s." % (fullfn))
-
-        fullfn = "/proc/sys/kernel/core_pipe_limit"
-        if pathlib.Path(fullfn).read_text() != FmConst.corePipeLimit:
-            # no auto-fix should be done, need reboot
-            self.infoPrinter.printError("Invalid content in %s." % (fullfn))
+            for line in out.split("\n"):
+                if line != "":
+                    self.infoPrinter.printError(line)
 
         fullfn = "/proc/sys/fs/suid_dumpable"
         if pathlib.Path(fullfn).read_text() != "0":
