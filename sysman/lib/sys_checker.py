@@ -1252,6 +1252,13 @@ class FmSysChecker:
         else:
             pkgwh.checkHardwareUseFlags(machine)
 
+        # /etc/portage/package.use/40-linguas
+        # FIXME: support syncupd
+        if self.bAutoFix:
+            pkgwh.refreshLinguasUseFlags()
+        else:
+            pkgwh.checkLinguasUseFlags()
+
         # python version selection and USE flags
         ver = pkgwh.pythonGetCurrentVersion()
         if ver is not None:
@@ -1302,18 +1309,20 @@ class FmSysChecker:
                 # should not auto fix
                 self.infoPrinter.printError("Ruby version (%s) is not the latest one (%s)." % (ver, newestVer))
 
-            # /etc/portage/package.use/91-ruby-targets
+            # /etc/portage/package.use/90-ruby-targets
             if self.bAutoFix:
                 pkgwh.rubyRefreshTargetUseFlags()
             else:
                 pkgwh.rubyCheckTargetUseFlags()
 
-        # /etc/portage/package.use/97-linguas
-        # FIXME: support syncupd
-        if self.bAutoFix:
-            pkgwh.refreshLinguasUseFlags()
-        else:
-            pkgwh.checkLinguasUseFlags()
+        # wine version selection
+        ver = pkgwh.wineGetCurrentVersion()
+        if ver is not None:
+            # does the valid newest version has been selected?
+            newestVer = pkgwh.wineGetNewestVersion()
+            if newestVer != ver:
+                # should not auto fix
+                self.infoPrinter.printError('Wine version (%s) is not the latest one (%s), you may use "eselect wine update".' % (ver, newestVer))
 
         # depencencies for USE flags, should be the last one in this function
         if self.bAutoFix:

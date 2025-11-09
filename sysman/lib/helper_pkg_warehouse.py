@@ -83,6 +83,12 @@ class PkgWarehouse:
     def refreshHardwareUseFlags(self, machine):
         return self._operateHardwareUseFlags(False, "30", "hardware", machine)
 
+    def checkLinguasUseFlags(self):
+        self._operateLinguasUseFlags(True, "40", "linguas")
+
+    def refreshLinguasUseFlags(self):
+        return self._operateLinguasUseFlags(False, "40", "linguas")
+
     def pythonGetCurrentVersion(self):
         rc, ver = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc != 0:
@@ -172,7 +178,7 @@ class PkgWarehouse:
 
     def rubyCheckTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
-                                     "91", "ruby",
+                                     "90", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
                                      self.__rubyCompareDefaultTargetsUseFlag,
                                      self.__rubyCheckMainPackageOfTargetUseFlag,
@@ -180,17 +186,31 @@ class PkgWarehouse:
 
     def rubyRefreshTargetUseFlags(self):
         return self._operateTargetsUseFlags(False,
-                                            "91", "ruby",
+                                            "90", "ruby",
                                             self.__rubyGetDefaultTargetsUseFlag,
                                             self.__rubyCompareDefaultTargetsUseFlag,
                                             self.__rubyCheckMainPackageOfTargetUseFlag,
                                             None)
 
-    def checkLinguasUseFlags(self):
-        self._operateLinguasUseFlags(True, "97", "linguas")
+    def wineGetCurrentVersion(self):
+        rc, ver = Util.cmdCallWithRetCode("eselect", "wine", "show")
+        if rc != 0:
+            return None
+        assert re.fullmatch(r"wine-.*-[0-9]+\.[0-9]+", ver)
+        return ver
 
-    def refreshLinguasUseFlags(self):
-        return self._operateLinguasUseFlags(False, "97", "linguas")
+    def wineGetNewestVersion(self):
+        out = subprocess.check_output(["eselect", "wine", "list"], text=True)
+
+        # get all versions
+        verList = []
+        for line in out.split("\n"):
+            m = re.fullmatch(r"\s+(wine-.*-[0-9]+\.[0-9]+)", line)
+            if m is not None:
+                verList.append(m.group(1))
+        verList.sort(reverse=True)
+
+        return verList[0]
 
     def checkUseFlagDeps(self):
         self._operateUseFlagDeps(True)

@@ -409,7 +409,7 @@ class FmSysUpdater:
             # /etc/portage/package.use/90-python-targets
             pkgwh.pythonRefreshTargetUseFlags()
 
-            # /etc/portage/package.use/91-ruby-targets
+            # /etc/portage/package.use/90-ruby-targets
             pkgwh.rubyRefreshTargetUseFlags()
 
         # /etc/portage/package.env and /etc/portage/env directory
