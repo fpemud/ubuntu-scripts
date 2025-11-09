@@ -205,7 +205,7 @@ class PkgWarehouse:
         # get all versions
         verList = []
         for line in out.split("\n"):
-            m = re.fullmatch(r"\s+(wine-.*-[0-9]+\.[0-9]+)", line)
+            m = re.search(r"\s+(wine-.*-[0-9]+\.[0-9]+)", line)
             if m is not None:
                 verList.append(m.group(1))
         verList.sort(reverse=True)
