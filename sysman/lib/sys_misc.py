@@ -43,7 +43,7 @@ class FmOtherHostManager:
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
         diskFsUuid = Util.fatGenerateRandomFsUuid()
         if bWithStage4:
-            diskMinSizeInGb = 64
+            diskMinSizeInGb = 128       # FIXME
         else:
             diskMinSizeInGb = 3
 
