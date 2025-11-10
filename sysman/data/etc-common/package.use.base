@@ -32,6 +32,9 @@
                                                                                             #        it should be enabled according to the device's network position (in priavte network + gateway supports upnp)
                                                                                             #        how to do all above things?
 
+# libproxy support
+*/*                                                        libproxy
+
 # hardware component support
 */*                                                        hackrf
 
