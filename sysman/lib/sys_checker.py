@@ -396,7 +396,7 @@ class FmSysChecker:
         if True:
             layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
-        disallowedMntOpts = ["atime", "relatime", "nodiratime"]
+        disallowedMntOpts = ["atime", "relatime", "nodiratime", "sync"]
         for mntEntry in PhysicalDiskMounts.get_entries():
             for mo in disallowedMntOpts:
                 if mo in mntEntry.mnt_opt_list:
