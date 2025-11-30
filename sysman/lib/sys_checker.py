@@ -55,7 +55,6 @@ from stage4_gentoo import FpemudOs
 # *. check dmesg for "end_request: I/O error, dev 03:06 (sda), sector"
 # *. check dmesg for "nvme0n1: Read(0x2) @ LBA 294181576, 256 blocks, Unrecovered Read Error (sct 0x2 / sc 0x81) DNR"
 # *. check dmesg for "critical medium error, dev nvme0n1, sector 294181576 op 0x0:(READ) flags 0x4000 phys_seg 2 prio class 3"
-# *. mounting everything except /dev with the nodev mount option
 
 # *. verify cups setup is fresh and easy
 #    if printer is exported:
@@ -397,10 +396,21 @@ class FmSysChecker:
             layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
         disallowedMntOpts = ["atime", "relatime", "nodiratime", "sync"]
+        mustHaveMntOpts = []
         for mntEntry in PhysicalDiskMounts.get_entries():
-            for mo in disallowedMntOpts:
+            disallowedMntOpts2 = list(disallowedMntOpts)
+
+            mustHaveMntOpts2 = list(mustHaveMntOpts)
+            if mntEntry.mountpoint != "/dev" and not mntEntry.mountpoint.startswith("/dev/"):
+                mustHaveMntOpts2.append("nodev")
+
+            for mo in disallowedMntOpts2:
                 if mo in mntEntry.mnt_opt_list:
                     self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
+
+            for mo in mustHaveMntOpts2:
+                if mo not in mntEntry.mnt_opt_list:
+                    self.infoPrinter.printError("%s should be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
     def _checkRootfsLayout(self, deepCheck):
         # file system layout check
