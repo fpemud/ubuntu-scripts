@@ -395,8 +395,15 @@ class FmSysChecker:
         if True:
             layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
-        disallowedMntOpts = ["atime", "relatime", "nodiratime", "sync"]
-        mustHaveMntOpts = []
+        disallowedMntOpts = [
+            "atime",
+            "relatime",
+            "nodiratime",
+            "sync",                         # it disables the cache for the filesystem, which is bad
+            "barrier=[0-9]+",               # default barrier value is always the best, so don't specify it
+        ]
+        mustHaveMntOpts = [
+        ]
         for mntEntry in PhysicalDiskMounts.get_entries():
             disallowedMntOpts2 = list(disallowedMntOpts)
 
@@ -405,7 +412,7 @@ class FmSysChecker:
                 mustHaveMntOpts2.append("nodev")
 
             for mo in disallowedMntOpts2:
-                if mo in mntEntry.mnt_opt_list:
+                if Util.findRegexInList(mo, mntEntry.mnt_opt_list):
                     self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
             for mo in mustHaveMntOpts2:

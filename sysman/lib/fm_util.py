@@ -49,6 +49,13 @@ from gi.repository import GLib
 class Util:
 
     @staticmethod
+    def findRegexInList(regex, lst):
+        for x in lst:
+            if re.fullmatch(regex, x):
+                return True
+        return False
+
+    @staticmethod
     def generateRandomDigits(digits):
         return ''.join(random.choice('0123456789') for _ in range(digits))
 
