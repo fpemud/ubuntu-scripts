@@ -941,13 +941,13 @@ class EbuildOverlays:
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
 
-        self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
         try:
+            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         except:
-            shutil.rmtree(overlayDir)       # keep overlay files directory
+            Util.forceDelete(overlayDir)
             raise
 
     def addTransientOverlay(self, overlayName, overlayVcsType, overlayUrl):
@@ -957,13 +957,14 @@ class EbuildOverlays:
         overlayDir = self.getOverlayDir(overlayName)
         overlayFilesDir = self.getOverlayFilesDir(overlayName)
 
-        self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
         try:
+            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
             self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         except:
-            shutil.rmtree(overlayDir)       # keep overlay files directory
+            Util.forceDelete(overlayDir)
+            # don't delete overlay files directory
             raise
 
     def removeOverlay(self, overlayName):
@@ -985,13 +986,13 @@ class EbuildOverlays:
             assert False
         elif overlayType == "trusted":
             Util.forceDelete(overlayDir)
-            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
+            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         elif overlayType == "transient":
             Util.forceDelete(overlayFilesDir)
-            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
+            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
@@ -1061,7 +1062,7 @@ class EbuildOverlays:
             # doesn't exist
             if not os.path.exists(overlayFilesDir):
                 if bAutoFix:
-                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
                     raise OverlayCheckError("overlay files directory \"%s\" does not exist" % (overlayFilesDir))
@@ -1069,7 +1070,7 @@ class EbuildOverlays:
             if not os.path.isdir(overlayFilesDir):
                 if bAutoFix:
                     Util.forceDelete(overlayFilesDir)
-                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
                     raise OverlayCheckError("overlay files directory \"%s\" is invalid" % (overlayFilesDir))
@@ -1081,7 +1082,7 @@ class EbuildOverlays:
                     except pygit2.GitError:
                         if bAutoFix:
                             Util.forceDelete(overlayFilesDir)
-                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                             break
                         else:
@@ -1094,7 +1095,7 @@ class EbuildOverlays:
                 if realUrl != overlayUrl:
                     if bAutoFix:
                         Util.forceDelete(overlayFilesDir)
-                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                         break
                     else:
@@ -1121,7 +1122,7 @@ class EbuildOverlays:
             # doesn't exist
             if not os.path.exists(overlayDir):
                 if bAutoFix:
-                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                     self._removeDuplicatePackage(overlayDir)
                 else:
                     raise OverlayCheckError("overlay directory \"%s\" does not exist" % (overlayDir))
@@ -1129,7 +1130,7 @@ class EbuildOverlays:
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
                     Util.forceDelete(overlayDir)
-                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                     self._removeDuplicatePackage(overlayDir)
                 else:
                     raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
@@ -1141,7 +1142,7 @@ class EbuildOverlays:
                     except pygit2.GitError:
                         if bAutoFix:
                             Util.forceDelete(overlayDir)
-                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                             self._removeDuplicatePackage(overlayDir)
                             break
                         else:
@@ -1154,7 +1155,7 @@ class EbuildOverlays:
                 if realUrl != overlayUrl:
                     if bAutoFix:
                         Util.forceDelete(overlayDir)
-                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, Util.isUrlPrivate(overlayUrl))
                         self._removeDuplicatePackage(overlayDir)
                         break
                     else:
@@ -1239,18 +1240,26 @@ class EbuildOverlays:
             # static overlay is mantained by other means
             pass
         elif overlayType == "trusted":
-            if not Util.isUrlPrivate(overlayUrl) or Util.tryPrivateUrl(overlayUrl):
-                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+            if not Util.isUrlPrivate(overlayUrl):
+                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, False)
                 self._removeDuplicatePackage(overlayDir)
             else:
-                print("Overlay not accessible, ignored.")
+                if Util.tryPrivateUrl(overlayUrl):
+                    self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl, True)
+                    self._removeDuplicatePackage(overlayDir)
+                else:
+                    print("Overlay not accessible, ignored.")
         elif overlayType == "transient":
-            if not Util.isUrlPrivate(overlayUrl) or Util.tryPrivateUrl(overlayUrl):
-                overlayFilesDir = self.getOverlayFilesDir(overlayName)
-                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+            overlayFilesDir = self.getOverlayFilesDir(overlayName)
+            if not Util.isUrlPrivate(overlayUrl):
+                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, False)
                 self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             else:
-                print("Overlay not accessible, ignored.")
+                if Util.tryPrivateUrl(overlayUrl):
+                    self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl, True)
+                    self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
+                else:
+                    print("Overlay not accessible, ignored.")
         else:
             assert False
 
@@ -1298,10 +1307,10 @@ class EbuildOverlays:
         Util.forceDelete(os.path.join(overlayDir, pkgName))
         Util.removeEmptyDir(os.path.join(overlayDir, pkgName.split("/")[0]))
 
-    def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
+    def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url, bFull):
         if vcsType == "git":
             # overlayFilesDir may already exist
-            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
+            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=(None if bFull else 1))
             Util.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             # overlayFilesDir may already exist
@@ -1318,10 +1327,9 @@ class EbuildOverlays:
 
         self.__patch(overlayName, overlayFilesDir)
 
-    def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
+    def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url, bFull):
         if vcsType == "git":
-            # FIXME: we think private URL is optional, how to do this? refer svn code beblow
-            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
+            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=(None if bFull else 1))
             Util.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             Util.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
