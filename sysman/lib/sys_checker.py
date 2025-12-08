@@ -25,9 +25,9 @@ import strict_portage
 import strict_systemd
 import strict_nsswitch
 from fm_util import Util
+from fm_util import TmpMount
 from fm_util import CcacheLocalService
 from fm_util import PhysicalDiskMounts
-from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BbkiCfgFileUtil
@@ -233,6 +233,7 @@ class FmSysChecker:
                         self._checkMrget()                      # config in /etc
                     if True:
                         self._checkSystemTime()                 # dynamic system status
+                        self._checkDmesg()
                         self._checkUserLinger()
                         self._checkNoKmodStaticNodes()
                         self._checkTmpFiles()
@@ -1572,6 +1573,9 @@ class FmSysChecker:
                         raise
         except Exception as e:
             self.infoPrinter.printError("Error occured when checking system time, %s." % (str(e)))
+
+    def _checkDmesg(self):
+        pass
 
     def _checkUserLinger(self):
         fn = "/var/lib/systemd/linger"
