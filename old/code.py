@@ -159,8 +159,8 @@ x11-base/xorg-server						  -suid -udev -xorg
     @staticmethod
     def isInChroot():
         # This technique is used in a few maintenance scripts in Debian
-        out1 = Util.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/")
-        out2 = Util.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/proc/1/root/.")
+        out1 = Util.cmdCall("stat", "-c", "%%d:%%i", "/")
+        out2 = Util.cmdCall("stat", "-c", "%%d:%%i", "/proc/1/root/.")
         return out1 != out2
 
     @staticmethod
@@ -302,36 +302,6 @@ class _InterProcessCounter:
     def decr(self):
         pass
 
-
-
-
-
-
-        with self.infoPrinter.printInfoAndIndent("- Checking file systems"):
-            # if True:
-            #     # what we can check is very limited:
-            #     # 1. no way to fsck ext4 root partition when it's on-line
-            #     # 2. fscking vfat partition when it's on-line always finds dirty-bit
-            #     if self.bAutoFix:
-            #         fatFsckCmd = "fsck.vfat -a"
-            #     else:
-            #         fatFsckCmd = "fsck.vfat -n"
-
-            #     if isinstance(layout, FmStorageLayoutBiosSimple):
-            #         pass
-            #     elif isinstance(layout, FmStorageLayoutEfiSimple):
-            #         Util.shellExec("%s %s" % (fatFsckCmd, layout.hddEspParti))
-            #     elif isinstance(layout, FmStorageLayoutEfiLvm):
-            #         for hdd in layout.lvmPvHddList:
-            #             Util.shellExec("%s %s" % (fatFsckCmd, Util.devPathDiskToPartition(hdd, 1)))
-            #     elif isinstance(layout, FmStorageLayoutEfiBcacheLvm):
-            #         if layout.ssd is not None:
-            #             Util.shellExec("%s %s" % (fatFsckCmd, layout.ssdEspParti))
-            #         for hdd in layout.lvmPvHddDict:
-            #             Util.shellExec("%s %s" % (fatFsckCmd, Util.devPathDiskToPartition(hdd, 1)))
-            #     else:
-            #         assert False
-            pass
 
 
 
@@ -3102,3 +3072,11 @@ class PortagePythonExecConfFile:
 
     def get_pyhton_version_list(self):
         return self._verList
+
+
+    with open('/proc/uptime', 'r') as f:
+        uptime_seconds = float(f.readline().split()[0])
+        days, remainder = divmod(uptime_seconds, 86400)
+        hours, remainder = divmod(remainder, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{int(days)} days, {int(hours)} hours, {int(minutes)} minutes"
