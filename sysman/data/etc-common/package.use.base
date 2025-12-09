@@ -102,7 +102,7 @@ sys-auth/pambase                                                                
 sys-libs/glibc                                                      compile-locales                                             # is it good? should we modify /etc/locale.gen?
 sys-apps/debianutils                                                -installkernel
 sys-apps/systemd                                                    -gcrypt -resolvconf -kernel-install
-app-emulation/qemu                                                  usb
+app-emulation/qemu                                                  usb virgl
 gnome-base/gvfs                                                     afp archive fuse gphoto2 mtp samba
 net-fs/cifs-utils                                                   -acl
 media-tv/kodi                                                       cec -airplay
