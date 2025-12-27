@@ -1641,8 +1641,8 @@ class Util:
             # should detect if this lock file is currently occupied by a git process?
             # git simply creates a plain file, or creates a real lock file?
             cls.forceDelete(fullfn)
-        subprocess.check_call(["/usr/bin/git", "-C", dest_directory, "reset", "--hard"])  # revert any modifications
-        subprocess.check_call(["/usr/bin/git", "-C", dest_directory, "clean", "-xfd"])    # delete untracked files
+        subprocess.check_call(["git", "-C", dest_directory, "reset", "--hard"])  # revert any modifications
+        subprocess.check_call(["git", "-C", dest_directory, "clean", "-xfd"])    # delete untracked files
 
     @classmethod
     def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, depth=None, quiet=False):
