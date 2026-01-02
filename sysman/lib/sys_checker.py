@@ -8,6 +8,7 @@ import glob
 import time
 import stat
 import json
+import mrget
 import procfs
 import ntplib
 import pathlib
@@ -1120,13 +1121,30 @@ class FmSysChecker:
     def _checkOverlays(self, bFullCheck=True):
         """Check overlays"""
 
-        repoman = EbuildRepositories()
-        layman = EbuildOverlays()
+        pkgwh = PkgWarehouse()
+
+        # get data for all pre-enabled overlays
+        preEnabledOverlayDict = {}
+        preEnabledOverlayDict.update(pkgwh.getPreEnableOverlays())
+        preEnabledOverlayDict.update({oname: data[0] for oname, data in pkgwh.getPreEnablePackages().items()})      # add pre-enabled overlays by pre-enabled package
 
         # check all overlays
-        for overlayName in layman.getOverlayList():
+        for overlayName in pkgwh.layman.getOverlayList():
+            # compare with pre-enable data
+            if overlayName in preEnabledOverlayDict:
+                preEnabledUrl = preEnabledOverlayDict[overlayName]
+                if preEnabledUrl.startswith("mirror://"):
+                    preEnabledUrl = mrget.target_urls(preEnabledUrl)[0]
+                vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
+                if url != preEnabledUrl:
+                    if self.bAutoFix:
+                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
+                    else:
+                        raise FmCheckException("overlay \"%s\" has different URL from pre-enabled data" % (overlayName))
+
+            # check overlay itself
             try:
-                layman.checkOverlay(overlayName, True, self.bAutoFix)
+                pkgwh.layman.checkOverlay(overlayName, True, self.bAutoFix)
             except OverlayCheckError as e:
                 raise FmCheckException(e.message)
 
@@ -1141,62 +1159,62 @@ class FmSysChecker:
             else:
                 raise FmCheckException("overlay database is not updated")
 
-        for overlayName in layman.getOverlayList():
-            oDir = layman.getOverlayDir(overlayName)
+        for overlayName in pkgwh.layman.getOverlayList():
+            oDir = pkgwh.layman.getOverlayDir(overlayName)
 
             # 1. compare overlay vcs-type and name with cloud database, use cache only
             if overlayDb.hasOverlay(overlayName):
                 ret = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
-                if ret != layman.getOverlayVcsTypeAndUrl(overlayName):
+                if ret != pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName):
                     if self.bAutoFix:
-                        layman.modifyOverlayVcsTypeAndUrl(overlayName, ret[0], ret[1])
+                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, ret[0], ret[1])
                     else:
                         self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, ret[0], ret[1]))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:
                 infoDict = dict()
-                for repoName in repoman.getRepositoryList():
-                    repoDir = repoman.getRepoDir(repoName)
+                for repoName in pkgwh.repoman.getRepositoryList():
+                    repoDir = pkgwh.repoman.getRepoDir(repoName)
                     infoDict[repoName] = set(Util.repoGetEbuildDirList(repoDir))
 
                 oDirInfo = set(Util.repoGetEbuildDirList(oDir))
                 for k, v in infoDict.items():
                     for vi in list(v & oDirInfo):
-                        if self.bAutoFix and layman.getOverlayType(overlayName) in ["trusted", "transient"]:
+                        if self.bAutoFix and pkgwh.layman.getOverlayType(overlayName) in ["trusted", "transient"]:
                             Util.repoRemovePackageAndCategory(oDir, vi)
                         else:
                             self.infoPrinter.printError("Repository \"%s\" and overlay \"%s\" has same package \"%s\"." % (k, overlayName, vi))
 
             # 3. transient overlay must has at least one enabled package
             #    this should be after check 2 since check 2 may auto remove package from overlay
-            if layman.getOverlayType(overlayName) == "transient":
+            if pkgwh.layman.getOverlayType(overlayName) == "transient":
                 if len(Util.repoGetEbuildDirList(oDir)) == 0:
                     if self.bAutoFix:
-                        layman.removeOverlay(overlayName)
+                        pkgwh.layman.removeOverlay(overlayName)
                         continue
                     else:
                         self.infoPrinter.printError("Overlay \"%s\" has no enabled package." % (overlayName))
 
             # 4. overlays should not have same repo_name
             if True:
-                overlayRepoName = layman.getOverlayMetadata(overlayName, "repo-name")
-                for repoName in repoman.getRepositoryList():
-                    if repoman.getRepoMetadata(repoName, "repo-name") == overlayRepoName:
+                overlayRepoName = pkgwh.layman.getOverlayMetadata(overlayName, "repo-name")
+                for repoName in pkgwh.repoman.getRepositoryList():
+                    if pkgwh.repoman.getRepoMetadata(repoName, "repo-name") == overlayRepoName:
                         self.infoPrinter.printError("Repository \"%s\" and overlay \"%s\" has same repo_name." % (repoName, overlayName))
-                for oname2 in layman.getOverlayList():
+                for oname2 in pkgwh.layman.getOverlayList():
                     if overlayName == oname2:
                         continue
-                    if layman.getOverlayMetadata(oname2, "repo-name") == overlayRepoName:
+                    if pkgwh.layman.getOverlayMetadata(oname2, "repo-name") == overlayRepoName:
                         self.infoPrinter.printError("Overlay \"%s\" and \"%s\" has same repo_name." % (oname2, overlayName))
 
 #            # there should be no same set files between overlays
 #            if True:
 #                infoDict = dict()
-#                for oname2 in layman.getOverlayList():
-#                    oSetDir = os.path.join(layman.getOverlayFilesDir(oname2), "set")
+#                for oname2 in pkgwh.layman.getOverlayList():
+#                    oSetDir = os.path.join(pkgwh.layman.getOverlayFilesDir(oname2), "set")
 #                    infoDict[oname2] = set(os.listdir(oSetDir)) if os.path.exists(oSetDir) else set()
-#                for oname2 in layman.getOverlayList():
+#                for oname2 in pkgwh.layman.getOverlayList():
 #                    if overlayName == oname2:
 #                        continue
 #                    vi = list(infoDict[overlayName] & infoDict[oname2])
@@ -1205,8 +1223,8 @@ class FmSysChecker:
 #                    for f in vi:
 #                        self.infoPrinter.printError("Overlay \"%s\" and \"%s\" has same set file \"%s\"" % (overlayName, oname2, f))
 #                    for f in vi:
-#                        fname1 = os.path.join(layman.getOverlayFilesDir(k), "set", f)
-#                        fname2 = os.path.join(layman.getOverlayFilesDir(k2), "set", f)
+#                        fname1 = os.path.join(pkgwh.layman.getOverlayFilesDir(k), "set", f)
+#                        fname2 = os.path.join(pkgwh.layman.getOverlayFilesDir(k2), "set", f)
 #                        if not Util.fileHasSameContent(fname1, fname2):
 #                            raise FmCheckException("overlay \"%s\" and \"%s\" has same set file \"%s\"" % (k, k2, f))
 
