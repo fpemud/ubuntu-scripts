@@ -1159,18 +1159,17 @@ class FmSysChecker:
             elif overlayName in preEnabledOverlayDict:
                 preEnabledUrl = preEnabledOverlayDict[overlayName]
                 vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
-                assert vcsType == "git"
                 if preEnabledUrl.startswith("mirror://"):
                     tlist = mrget.target_urls(preEnabledUrl)
-                    bPass = (url in tlist)
+                    bPass = (vcsType == "git" and url in tlist)
                     preEnabledUrl = tlist[0]
                 else:
-                    bPass = (url == preEnabledUrl)
+                    bPass = (vcsType == "git" and url == preEnabledUrl)
                 if not bPass:
                     if self.bAutoFix:
                         pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
                     else:
-                        self.infoPrinter.printError("Overlay \"%s\" has different URL from pre-enabled data." % (overlayName))
+                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the pre-enable data." % (overlayName, vcsType, preEnabledUrl))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:
