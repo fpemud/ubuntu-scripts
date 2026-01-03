@@ -1161,7 +1161,9 @@ class FmSysChecker:
                 vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
                 assert vcsType == "git"
                 if preEnabledUrl.startswith("mirror://"):
-                    bPass = (url in mrget.target_urls(preEnabledUrl))
+                    tlist = mrget.target_urls(preEnabledUrl)
+                    bPass = (url in tlist)
+                    preEnabledUrl = tlist[0]
                 else:
                     bPass = (url == preEnabledUrl)
                 if not bPass:
