@@ -1150,8 +1150,8 @@ class FmSysChecker:
 
             # 1. compare overlay vcs-type and URL with cloud database or pre-enable data
             if overlayDb.hasOverlay(overlayName):
-                vcsType, url = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
-                if (vcsType, url) != pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName):
+                vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
+                if not overlayDb.checkOverlayVcsTypeAndUrl(overlayName, vcsType, url):
                     if self.bAutoFix:
                         pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, url)
                     else:

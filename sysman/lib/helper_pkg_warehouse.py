@@ -1602,6 +1602,24 @@ class CloudOverlayDb:
             url = mrget.target_urls(url)[0]
         return (vcsType, url)
 
+    def checkOverlayVcsTypeAndUrl(self, overlayName, vcsType, url):
+        # this function assumes that overlayName exists
+        assert self.isUpdateComplete()
+
+        vcsType2, url2 = self._getOverlayVcsTypeAndUrl(overlayName)
+
+        if vcsType != vcsType2:
+            return False
+
+        if url2.startswith("mirror://"):
+            if url not in mrget.target_urls(url2):
+                return False
+        else:
+            if url != url2:
+                return False
+
+        return True
+
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
         if overlayName.endswith("-overlay") or overlayName.endswith("_overlay"):
