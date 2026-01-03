@@ -1152,10 +1152,11 @@ class FmSysChecker:
             if overlayDb.hasOverlay(overlayName):
                 vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
                 if not overlayDb.checkOverlayVcsTypeAndUrl(overlayName, vcsType, url):
+                    vcsType2, url2 = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
                     if self.bAutoFix:
-                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, url)
+                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType2, url2)
                     else:
-                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, vcsType, url))
+                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, vcsType2, url2))
             elif overlayName in preEnabledOverlayDict:
                 preEnabledUrl = preEnabledOverlayDict[overlayName]
                 vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
@@ -1169,7 +1170,7 @@ class FmSysChecker:
                     if self.bAutoFix:
                         pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
                     else:
-                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the pre-enable data." % (overlayName, vcsType, preEnabledUrl))
+                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"git\" and URL \"%s\", same with the pre-enable data." % (overlayName, preEnabledUrl))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:
