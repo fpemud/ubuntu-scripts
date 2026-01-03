@@ -1168,7 +1168,7 @@ class FmSysChecker:
                     if self.bAutoFix:
                         pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
                     else:
-                        raise FmCheckException("overlay \"%s\" has different URL from pre-enabled data" % (overlayName))
+                        self.infoPrinter.printError("Overlay \"%s\" has different URL from pre-enabled data." % (overlayName))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:
