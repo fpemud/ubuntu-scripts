@@ -1123,26 +1123,8 @@ class FmSysChecker:
 
         pkgwh = PkgWarehouse()
 
-        # get data for all pre-enabled overlays
-        preEnabledOverlayDict = {}
-        preEnabledOverlayDict.update(pkgwh.getPreEnableOverlays())
-        preEnabledOverlayDict.update({oname: data[0] for oname, data in pkgwh.getPreEnablePackages().items()})      # add pre-enabled overlays by pre-enabled package
-
         # check all overlays
         for overlayName in pkgwh.layman.getOverlayList():
-            # compare with pre-enable data
-            if overlayName in preEnabledOverlayDict:
-                preEnabledUrl = preEnabledOverlayDict[overlayName]
-                if preEnabledUrl.startswith("mirror://"):
-                    preEnabledUrl = mrget.target_urls(preEnabledUrl)[0]
-                vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
-                if url != preEnabledUrl:
-                    if self.bAutoFix:
-                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
-                    else:
-                        raise FmCheckException("overlay \"%s\" has different URL from pre-enabled data" % (overlayName))
-
-            # check overlay itself
             try:
                 pkgwh.layman.checkOverlay(overlayName, True, self.bAutoFix)
             except OverlayCheckError as e:
@@ -1159,17 +1141,34 @@ class FmSysChecker:
             else:
                 raise FmCheckException("overlay database is not updated")
 
+        preEnabledOverlayDict = {}
+        preEnabledOverlayDict.update(pkgwh.getPreEnableOverlays())
+        preEnabledOverlayDict.update({oname: data[0] for oname, data in pkgwh.getPreEnablePackages().items()})      # add pre-enabled overlays by pre-enabled package
+
         for overlayName in pkgwh.layman.getOverlayList():
             oDir = pkgwh.layman.getOverlayDir(overlayName)
 
-            # 1. compare overlay vcs-type and name with cloud database, use cache only
+            # 1. compare overlay vcs-type and URL with cloud database or pre-enable data
             if overlayDb.hasOverlay(overlayName):
-                ret = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
-                if ret != pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName):
+                vcsType, url = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
+                if (vcsType, url) != pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName):
                     if self.bAutoFix:
-                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, ret[0], ret[1])
+                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, url)
                     else:
-                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, ret[0], ret[1]))
+                        self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, vcsType, url))
+            elif overlayName in preEnabledOverlayDict:
+                preEnabledUrl = preEnabledOverlayDict[overlayName]
+                vcsType, url = pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName)
+                assert vcsType == "git"
+                if preEnabledUrl.startswith("mirror://"):
+                    bPass = (url in mrget.target_urls(preEnabledUrl))
+                else:
+                    bPass = (url == preEnabledUrl)
+                if not bPass:
+                    if self.bAutoFix:
+                        pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, vcsType, preEnabledUrl)
+                    else:
+                        raise FmCheckException("overlay \"%s\" has different URL from pre-enabled data" % (overlayName))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:

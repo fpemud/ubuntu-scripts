@@ -56,7 +56,7 @@ class PkgWarehouse:
                 url = cfg.get("main", "url", fallback=None)
                 package = cfg.get("main", "package")
                 if name in ret:
-                    if not (url is None or url == ret[name][0]):
+                    if not (url is None or url == ret[name][0]):        # FIXME
                         print(fullfn, name, url)
                     assert url is None or url == ret[name][0]
                     ret[name][1].append(package)
