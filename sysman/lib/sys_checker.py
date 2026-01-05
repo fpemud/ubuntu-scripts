@@ -110,6 +110,8 @@ from stage4_gentoo import FpemudOs
 
 # *. validate all user written desktop files using desktop-file-validate executable
 
+# /proc/sys/kernel/hung_task_detect_count should be zero
+
 # bash should not be login shell (--login), login shell means bash is session manager
 # we should only use usrman-session as session manager
 
