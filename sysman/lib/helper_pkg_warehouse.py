@@ -1687,7 +1687,7 @@ class PkgMerger:
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 if not self._updateUseFlag():
                     break
-                for pkgName in PkgWarehouse._operateUseFlagDeps(self._fnTmpAutoUse, False):
+                for pkgName in PkgWarehouse._operateUseFlagDeps(self._fnTmpAutoUse, False):     # FIXME: ugly
                     # we need to update packages that are modified
                     if Util.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
