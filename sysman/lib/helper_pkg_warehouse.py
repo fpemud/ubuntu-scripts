@@ -213,10 +213,12 @@ class PkgWarehouse:
         return verList[0]
 
     def checkUseFlagDeps(self):
-        self._operateUseFlagDeps(True)
+        fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
+        self._operateUseFlagDeps(fnAutoUse, True)
 
     def refreshUseFlagDeps(self):
-        return self._operateUseFlagDeps(False)
+        fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
+        return self._operateUseFlagDeps(fnAutoUse, False)
 
     def checkMaintPkgSets(self, bAutoFix, errorCallback):
         setFnList = []
@@ -502,12 +504,12 @@ class PkgWarehouse:
                 f.write(fnContent)
         return bModify
 
-    def _operateUseFlagDeps(self, checkOrRefresh):
-        fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
-        if not fnAutoUse.exists():
+    @staticmethod
+    def _operateUseFlagDeps(useMemberFile, checkOrRefresh):
+        if not useMemberFile.exists():
             return []
 
-        useMap = fnAutoUse.get_use_flag_mapping()
+        useMap = useMemberFile.get_use_flag_mapping()
         pkgAffected = []
 
         # do the real work
@@ -527,12 +529,13 @@ class PkgWarehouse:
             return []
 
         if checkOrRefresh:
-            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse.path))
+            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (useMemberFile.path))
         else:
-            fnAutoUse.set_use_flag_mapping(useMap)
+            useMemberFile.set_use_flag_mapping(useMap)
             return pkgAffected
 
-    def __getTargetsUseFlagList(self, descFile):
+    @staticmethod
+    def __getTargetsUseFlagList(descFile):
         prefix = os.path.splitext(os.path.basename(descFile))[0]
         ret = []
         with open(descFile, "r") as f:
@@ -542,14 +545,16 @@ class PkgWarehouse:
                 ret.append(prefix + "_" + m.group(1))
         return ret
 
-    def __pythonGetDefaultTargetsUseFlag(self):
+    @staticmethod
+    def __pythonGetDefaultTargetsUseFlag():
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc == 0:
             return "python_targets_" + out.replace(".", "_")
         else:
             return None
 
-    def __pythonCompareTargetsUseFlag(self, useSet, a, b):
+    @staticmethod
+    def __pythonCompareTargetsUseFlag(useSet, a, b):
         assert a.startswith("python_targets_")
         assert b.startswith("python_targets_")
         a = a.replace("python_targets_", "")
@@ -578,7 +583,8 @@ class PkgWarehouse:
 
         assert False
 
-    def __pythonCheckMainPackageOfTargetUseFlag(self, useFlag):
+    @staticmethod
+    def __pythonCheckMainPackageOfTargetUseFlag(useFlag):
         assert useFlag.startswith("python_targets_")
         useFlag = useFlag.replace("python_targets_", "")
 
@@ -596,10 +602,12 @@ class PkgWarehouse:
 
         assert False
 
-    def __pythonGetSingleTargetUseFlag(self, useFlag):
+    @staticmethod
+    def __pythonGetSingleTargetUseFlag(useFlag):
         return useFlag.replace("python_targets_", "python_single_target_")
 
-    def __rubyGetDefaultTargetsUseFlag(self):
+    @staticmethod
+    def __rubyGetDefaultTargetsUseFlag():
         rc, out = Util.cmdCallWithRetCode("eselect", "ruby", "show")
         if rc == 0:
             m = re.search("ruby[0-9]+", out, re.M)
@@ -607,7 +615,8 @@ class PkgWarehouse:
         else:
             return None
 
-    def __rubyCompareDefaultTargetsUseFlag(self, useSet, a, b):
+    @staticmethod
+    def __rubyCompareDefaultTargetsUseFlag(useSet, a, b):
         assert a.startswith("ruby_targets_")
         assert b.startswith("ruby_targets_")
         a = a.replace("ruby_targets_", "")
@@ -629,7 +638,8 @@ class PkgWarehouse:
 
         assert False
 
-    def __rubyCheckMainPackageOfTargetUseFlag(self, useFlag):
+    @staticmethod
+    def __rubyCheckMainPackageOfTargetUseFlag(useFlag):
         assert useFlag.startswith("ruby_targets_")
         useFlag = useFlag.replace("ruby_targets_", "")
 
@@ -1677,8 +1687,12 @@ class PkgMerger:
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 if not self._updateUseFlag():
                     break
+                for pkgName in PkgWarehouse._operateUseFlagDeps(self._fnTmpAutoUse, False):
+                    # we need to update packages that are modified
+                    if Util.portageIsPkgInstalled(pkgName):
+                        cmd += " %s" % (pkgName)
                 for pkgName in PkgWarehouse().refreshUseFlagDeps():
-                    # we need to update packages that are modified by refreshUseFlagDeps() together
+                    # we need to update packages that are modified
                     if Util.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
