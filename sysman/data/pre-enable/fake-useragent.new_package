@@ -1,0 +1,3 @@
+[main]
+name = hamari
+package = dev-python/fake-useragent
