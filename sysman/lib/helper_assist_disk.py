@@ -385,6 +385,7 @@ class TargetFeatureAssistOs:
 
         buf = """
             import bbki
+            import logging
             import platform
 
             class MyConfig(bbki.ConfigBase):
@@ -431,7 +432,7 @@ class TargetFeatureAssistOs:
                 def get_kernel_extra_init_cmdline(self):
                     assert False
 
-            indentStr = "%s"
+            logging.basicConfig(filename='/var/log/build-kernel.log')
 
             bbkiObj = bbki.Bbki(MyConfig())
 
@@ -497,39 +498,32 @@ class TargetFeatureAssistOs:
                 },
             })
 
-            print(indentStr, end="")
-            print("        - Synchronizing...")
+            logging.info("- Synchronizing...")
             bbkiObj.sync(bootEntrySpec)
 
-            print(indentStr, end="")
-            print("        - Fetching...")
+            logging.info("- Fetching...")
             bbkiKernelBuilder = bbkiObj.obtain_kernel_installer(bootEntrySpec)
             bbkiKernelBuilder.fetch_kernel()
             for name in bbkiKernelBuilder.spec.kernel_addons:
                 bbkiKernelBuilder.fetch_kernel_addon(name)
 
-            print(indentStr, end="")
-            print("        - Extracting...")
+            logging.info("- Extracting...")
             bbkiKernelBuilder.unpack()
 
-            print(indentStr, end="")
-            print("        - Patching...")
+            logging.info("- Patching...")
             bbkiKernelBuilder.patch_kernel()
 
-            print(indentStr, end="")
-            print("        - Generating .config file...")
+            logging.info("- Generating .config file...")
             bbkiKernelBuilder.generate_kernel_config_file()
 
-            print(indentStr, end="")
-            print("        - Building and installing...")
+            logging.info("- Building and installing...")
             bbkiKernelBuilder.install_kernel()
 
-            print(indentStr, end="")
-            print("        - Creating initramfs...")
+            logging.info("- Creating initramfs...")
             bbkiKernelBuilder.install_initramfs()
         """
         buf = re.sub("^            ", "", buf, flags=re.M)
-        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch, indentStr)
+        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch)
 
         custom_script_list = []
         custom_script_list.append(gstage4.scripts.CreateFileFunction("/root/build-kernel", buf))
