@@ -450,19 +450,19 @@ class TargetFeatureAssistOs:
                     "wireless_regdb": {
                     },
                     "linux_firmware": {
-                        "strict": None
+                        "strict": None,
                     },
                     "fedora_alsa_firmware": {
-                        "strict": None
+                        "strict": None,
                     },
                     "riptide_firmware": {
-                        "strict": None
+                        "strict": None,
                     },
                     "ipw2100_firmware": {
-                        "strict": None
+                        "strict": None,
                     },
                     "ipw2200_firmware": {
-                        "strict": None
+                        "strict": None,
                     },
                     "storage_layouts": {
                         "efi-bcache-btrfs": None,       # for target os
