@@ -384,9 +384,13 @@ class TargetFeatureAssistOs:
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
         buf = """
+            import sys
             import bbki
-            import logging
             import platform
+
+            logf = open('/var/log/build-kernel.log', 'w')
+            sys.stdout = logf
+            sys.stderr = logf
 
             class MyConfig(bbki.ConfigBase):
 
@@ -431,8 +435,6 @@ class TargetFeatureAssistOs:
 
                 def get_kernel_extra_init_cmdline(self):
                     assert False
-
-            logging.basicConfig(filename='/var/log/build-kernel.log', level=logging.INFO)
 
             bbkiObj = bbki.Bbki(MyConfig())
 
@@ -498,28 +500,28 @@ class TargetFeatureAssistOs:
                 },
             })
 
-            logging.info("- Synchronizing...")
+            print("- Synchronizing...")
             bbkiObj.sync(bootEntrySpec)
 
-            logging.info("- Fetching...")
+            print("- Fetching...")
             bbkiKernelBuilder = bbkiObj.obtain_kernel_installer(bootEntrySpec)
             bbkiKernelBuilder.fetch_kernel()
             for name in bbkiKernelBuilder.spec.kernel_addons:
                 bbkiKernelBuilder.fetch_kernel_addon(name)
 
-            logging.info("- Extracting...")
+            print("- Extracting...")
             bbkiKernelBuilder.unpack()
 
-            logging.info("- Patching...")
+            print("- Patching...")
             bbkiKernelBuilder.patch_kernel()
 
-            logging.info("- Generating .config file...")
+            print("- Generating .config file...")
             bbkiKernelBuilder.generate_kernel_config_file()
 
-            logging.info("- Building and installing...")
+            print("- Building and installing...")
             bbkiKernelBuilder.install_kernel()
 
-            logging.info("- Creating initramfs...")
+            print("- Creating initramfs...")
             bbkiKernelBuilder.install_initramfs()
         """
         buf = re.sub("^            ", "", buf, flags=re.M)
