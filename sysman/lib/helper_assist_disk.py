@@ -432,7 +432,7 @@ class TargetFeatureAssistOs:
                 def get_kernel_extra_init_cmdline(self):
                     assert False
 
-            logging.basicConfig(filename='/var/log/build-kernel.log')
+            logging.basicConfig(filename='/var/log/build-kernel.log', level=logging.INFO)
 
             bbkiObj = bbki.Bbki(MyConfig())
 
