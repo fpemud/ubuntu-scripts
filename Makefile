@@ -42,19 +42,5 @@ install:
 	# my-peripherals
 	install -m 0755 my-peripherals/bin/* "$(DESTDIR)/$(prefix)/bin"
 
-	# my-session
-	install -m 0755 my-session/bin/* "$(DESTDIR)/$(prefix)/bin"
-
-	install -d -m 0755 "$(DESTDIR)/$(prefix)/lib64/my-session"
-	cp -r my-session/lib/* "$(DESTDIR)/$(prefix)/lib64/my-session"
-	find "$(DESTDIR)/$(prefix)/lib64/my-session" -type f | xargs chmod 644
-	find "$(DESTDIR)/$(prefix)/lib64/my-session" -type d | xargs chmod 755
-
-	install -d -m 0755 "$(DESTDIR)/$(prefix)/libexec/my-session"
-	cp -r my-session/libexec/* "$(DESTDIR)/$(prefix)/libexec/my-session"
-	find "$(DESTDIR)/$(prefix)/libexec/my-session" | xargs chmod 755
-
-	# cmds
-	install -m 0755 cmds/* "$(DESTDIR)/$(prefix)/bin"
 
 .PHONY: all install
