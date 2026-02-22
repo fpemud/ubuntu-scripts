@@ -352,6 +352,7 @@ class FmSysUpdater:
                 "vm_as_host": {},
                 # "virtualbox_as_host": {},
                 "wine": {},
+                "waydroid": {},
                 "display_full": {},
                 "desktop_functions": {},
                 "xpadneo": {
