@@ -359,6 +359,7 @@ class FmSysUpdater:
                     "rumble_attenuation": "100",      # disable rumble
                     "disable_shift_mode": "1",        # don't give xbox button extra functions
                 },
+                "pimax_vr": {},
             })
 
         return bbki.BootEntrySpec({
