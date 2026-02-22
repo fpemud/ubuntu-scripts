@@ -855,7 +855,7 @@ class EbuildRepositories:
         if cloneUrl.startswith("mirror://"):
             cloneUrl = mrget.target_urls(cloneUrl)[0]
 
-        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=cloneUrl, depth=1)
+        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=cloneUrl, branch="dev")
         assert Util.repoGetThinManifests(repoDir)
 
         # FIXME: ugly modification

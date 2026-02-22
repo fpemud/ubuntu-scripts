@@ -1645,7 +1645,7 @@ class Util:
         subprocess.check_call(["git", "-C", dest_directory, "clean", "-xfd"])               # delete untracked files
 
     @classmethod
-    def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, depth=None, quiet=False):
+    def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, branch=None, depth=None, quiet=False):
         recoverableError = {
             "fatal: unknown index entry format": "match",
             "fatal: refusing to merge unrelated histories": "match",
@@ -1699,6 +1699,9 @@ class Util:
                     mode = "clone"
                     continue
 
+                # FIXME: check and change current branch
+                pass
+
                 try:
                     cmd = "git -C \"%s\" pull --rebase --no-stat %s %s" % (dest_directory, quietArg, depthArg)
                     subprocess.check_call(cmd, shell=True)
@@ -1725,11 +1728,15 @@ class Util:
 
             if mode == "clone":
                 cls.forceDelete(dest_directory)
+                if branch is not None:
+                    branchArg = "-b \"%s\"" % (branch)
+                else:
+                    branchArg = ""
                 if clone_config is not None:
                     configArg = "--config %s" % (" ".join(['%s="%s"' % (k, v) for k, v in clone_config.items()]))       # FIXME: is it space separated?
                 else:
                     configArg = ""
-                cmd = "git clone %s %s %s \"%s\" \"%s\"" % (quietArg, depthArg, configArg, clone_url, dest_directory)
+                cmd = "git clone %s %s %s %s \"%s\" \"%s\"" % (quietArg, branchArg, depthArg, configArg, clone_url, dest_directory)
                 subprocess.check_call(cmd, shell=True)
                 mode = "pull"                            # sometimes we may clone a bad repository which is not pullable, we pull after clone to make sure it is pullable
                 continue
