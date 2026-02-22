@@ -670,6 +670,7 @@ class FmSysChecker:
         ]
         mustEnableServiceList += [          # FIXME
             "iio-sensor-proxy",             # multiplex daemon for iio-sensor
+            "waydroid-container",
         ]
         self.fpemudOs.update_service_list(mustEnableServiceList)
 
