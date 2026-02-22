@@ -803,9 +803,9 @@ class EbuildRepositories:
         """Business exception should not be raise, but be printed as error message"""
 
         if repoName == "gentoo":
-            self._repoGentooCreate(self.getRepoDir("gentoo"))
+            self._repoGuruSync()
         elif repoName == "guru":
-            self._repoGuruCreate(self.getRepoDir("guru"))
+            self._repoGuruSync()
         else:
             if repoName in self._repoGitUrlDict:
                 Util.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
@@ -820,9 +820,9 @@ class EbuildRepositories:
         """Business exception should not be raise, but be printed as error message"""
 
         if repoName == "gentoo":
-            self._repoGentooSync(self.getRepoDir("gentoo"))
+            self._repoGentooSync()
         elif repoName == "guru":
-            self._repoGuruSync(self.getRepoDir("guru"))
+            self._repoGuruSync()
         else:
             if repoName in self._repoGitUrlDict:
                 Util.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
@@ -834,11 +834,10 @@ class EbuildRepositories:
             if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
                 Util.cmdExec(fullfn, repoName, "", self.getRepoDir(repoName))
 
-    def _repoGentooCreate(self, repoDir):
-        os.makedirs(repoDir, exist_ok=True)
-        self._repoGentooSync(repoDir)
-
     def _repoGentooSync(self, repoDir):
+        repoDir = self.getRepoDir("gentoo")
+        os.makedirs(repoDir, exist_ok=True)
+
         cloneUrl = self._repoGitUrlDict["gentoo"]
         if cloneUrl.startswith("mirror://"):
             cloneUrl = mrget.target_urls(cloneUrl)[0]
@@ -846,11 +845,10 @@ class EbuildRepositories:
         Util.gitPull(repoDir, reclone_on_failure=True, clone_url=cloneUrl, depth=1)
         assert Util.repoGetThinManifests(repoDir)
 
-    def _repoGuruCreate(self, repoDir):
-        os.makedirs(repoDir, exist_ok=True)
-        self._repoGuruSync(repoDir)
-
     def _repoGuruSync(self, repoDir):
+        repoDir = self.getRepoDir("guru")
+        os.makedirs(repoDir, exist_ok=True)
+
         cloneUrl = self._repoGitUrlDict["guru"]
         if cloneUrl.startswith("mirror://"):
             cloneUrl = mrget.target_urls(cloneUrl)[0]
